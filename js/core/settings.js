@@ -1,7 +1,7 @@
 import { store, emit } from './util.js';
 
 export const DEFAULTS = {
-  theme: 'aqua', accent: 'blue', pinstripes: true,
+  theme: 'aqua', accent: 'blue',
   wallpaper: 'auto', picture: null, pictureFit: 'fill',
   dockPos: 'bottom', dockSize: 52, dockZoom: 1.6, dockHide: false, dockEffect: 'funnel',
   saver: 'bubbles', saverWait: 5,
@@ -43,7 +43,6 @@ export function apply() {
   const d = document.documentElement;
   d.dataset.look = values.theme;
   d.dataset.dock = values.dockPos;
-  d.toggleAttribute('data-stripes', values.pinstripes);
   d.toggleAttribute('data-calm', calm());
   d.toggleAttribute('data-solid', values.solid);
   d.toggleAttribute('data-contrast', values.contrast);

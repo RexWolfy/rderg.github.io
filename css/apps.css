@@ -75,7 +75,7 @@
 .own { overflow: hidden; } .own img { width: 100%; height: 100%; object-fit: cover; }
 .looks { padding: 5px; gap: 20px; }
 .look { position: relative; display: block; width: 138px; height: 88px; overflow: hidden; border-radius: 5px; background: linear-gradient(#1c57ad, #8cc4f2); box-shadow: 0 0 0 1px #6f7780; }
-.look i { position: absolute; display: block; } .look-bar { inset: 0 0 auto; height: 8px; background: repeating-linear-gradient(#fff 0 1px, #e2e7ec 1px 2px); }
+.look i { position: absolute; display: block; } .look-bar { inset: 0 0 auto; height: 8px; background: linear-gradient(#fff, #e2e7ec); }
 .look-win { left: 26px; top: 18px; width: 82px; height: 44px; border-radius: 4px 4px 0 0; background: linear-gradient(#e2e7ec 10px, #fff 10px); box-shadow: 0 2px 5px #0007; }
 .look-win b { position: absolute; top: 2.500px; left: 4px; width: 5px; height: 5px; border-radius: 50%; background: #fc5b51; } .look-win b:nth-child(2) { left: 11px; background: #fdbc2f; } .look-win b:nth-child(3) { left: 18px; background: #35c84a; }
 .look-dock { left: 34px; right: 34px; bottom: 0; height: 14px; background: #fff8; border: 1px solid #fffb; border-bottom: 0; }

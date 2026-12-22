@@ -109,13 +109,6 @@ export const WALLPAPERS = {
       }
     }
   }],
-  stripes: ['Pinstripe', (c, w, h) => {
-    fill(c, w, h, '#5f9fe0', '#3f7fc6');
-    c.fillStyle = 'rgba(255,255,255,.1)';
-    const s = Math.max(1, h / 300);
-    for (let y = 0; y < h; y += s * 2) c.fillRect(0, y, w, s);
-    glow(c, w, h, .5, .1, .7, 'rgba(255,255,255,0.35)');
-  }],
 };
 export const SOLIDS = ['#3b6ea5', '#51607a', '#2e6b5e', '#7a4a6d', '#9a6a3c', '#1d2026'];
 

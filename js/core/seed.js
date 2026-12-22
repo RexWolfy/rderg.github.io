@@ -7,7 +7,7 @@ This machine is yours to poke at. Nothing here can break your real computer, and
 A few places to start:
 
   - Right-click the desktop (or hold your finger on it) for a menu.
-  - Settings has a second look called Frost, eight wallpapers, and a Dock that will sit on any side of the screen.
+  - Settings has a second look called Frost, seven wallpapers, and a Dock that will sit on any side of the screen.
   - Files you make in Scribble show up in Terminal, and the other way round.
   - Threw the wrong thing away? Open the Trash and put it back.
 

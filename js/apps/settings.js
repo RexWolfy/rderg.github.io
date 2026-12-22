@@ -27,9 +27,8 @@ const thumb = id => { const c = h('canvas', { class: 'thumb', 'aria-hidden': 'tr
 const PANES = {
   appearance: ['Appearance', 'p-appearance', () => [
     row('Look', pick('looks', 'theme', [['aqua', 'Aqua'], ['frost', 'Frost']], v => h('span', { class: 'look ' + v }, h('i', { class: 'look-bar' }), h('i', { class: 'look-win' }, h('b'), h('b'), h('b')), h('i', { class: 'look-dock' })), 'Look'),
-      note('Aqua has stripes and gel. Frost has brushed metal and a glass Dock.')),
-    row('Colour', pick('dots', 'accent', Object.entries(ACCENTS).map(([k, v]) => [k, v[0]]), v => h('i', { class: 'dot', style: { '--accent': ACCENTS[v][1] } }), 'Colour'), note('Used for buttons, menus and anything selected.')),
-    row('Extras', toggle('Pinstripes in Aqua windows', 'pinstripes'))]],
+      note('Aqua is white and gel. Frost is grey metal with a glass Dock.')),
+    row('Colour', pick('dots', 'accent', Object.entries(ACCENTS).map(([k, v]) => [k, v[0]]), v => h('i', { class: 'dot', style: { '--accent': ACCENTS[v][1] } }), 'Colour'), note('Used for buttons, menus and anything selected.'))]],
 
   wallpaper: ['Wallpaper', 'p-wallpaper', pane => {
     const file = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: () => { if (file.files[0]) loadPicture(file.files[0], pane.redraw); } });
