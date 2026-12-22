@@ -54,6 +54,22 @@ export function play(name) {
 }
 export const alertSound = () => play(get('alert'));
 
+// One note, and one splash of water, for games.
+export function note(freq, { at = 0, len = .15, ...rest } = {}) { if (ready()) tone(freq, at, len, rest); }
+export function splash(len = .25, vol = .2, { at = 0, pitch = 900 } = {}) {
+  if (!ready()) return;
+  const t = ctx.currentTime + at, b = ctx.createBuffer(1, ctx.sampleRate * len, ctx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2;
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  s.buffer = b;
+  f.type = 'bandpass'; f.Q.value = .8;
+  f.frequency.setValueAtTime(pitch * 1.8, t);
+  f.frequency.exponentialRampToValueAtTime(pitch * .5, t + len);
+  g.gain.value = vol * 2;
+  s.connect(f).connect(g).connect(out);
+  s.start(t);
+}
+
 // Plays a list of notes: [frequency or 'drum' or 'hat', start, length, volume]. Returns a way to stop it.
 export function tune(notes, { type = 'square', vol = .12 } = {}) {
   if (!ready()) return () => {};

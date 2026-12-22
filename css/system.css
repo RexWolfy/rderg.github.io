@@ -14,7 +14,7 @@
   -webkit-text-size-adjust: 100%;
 }
 
-/* Light and dark. Terminal is always dark, so it borrows the second set. */
+/* Light and dark. Terminal and some games are always dark, so they borrow the second set. */
 :root {
   color-scheme: light;
   --ink: #12171f; --soft: #4d5868; --hair: rgba(24, 40, 70, .13);
@@ -33,7 +33,7 @@
   --cast-low: 0 1px 2px rgba(12, 24, 60, .1), 0 4px 14px rgba(12, 24, 60, .12);
   --frost: blur(36px) saturate(1.8);
 }
-[data-look=dark], .win[data-app=terminal] {
+[data-look=dark], .win.night {
   color-scheme: dark;
   --ink: #f3f6fb; --soft: #b3bdcc; --hair: rgba(255, 255, 255, .13);
   --glass: rgba(24, 28, 42, .62);
@@ -53,9 +53,9 @@
 }
 /* Accessibility: "Stronger outlines" and "No see-through menus or Dock" */
 [data-contrast] { --ink: #000; --soft: #2b333e; --hair: rgba(0, 0, 0, .55); --edge: #000; --track: rgba(0, 0, 0, .55); --glass: rgba(244, 247, 252, .86); --menu: rgba(250, 252, 255, .95); --rim: none; }
-[data-contrast][data-look=dark], [data-contrast] .win[data-app=terminal] { --ink: #fff; --soft: #dde4ee; --hair: rgba(255, 255, 255, .55); --edge: #fff; --track: rgba(255, 255, 255, .55); --glass: rgba(14, 17, 26, .88); --menu: rgba(20, 23, 34, .96); --rim: none; }
+[data-contrast][data-look=dark], [data-contrast] .win.night { --ink: #fff; --soft: #dde4ee; --hair: rgba(255, 255, 255, .55); --edge: #fff; --track: rgba(255, 255, 255, .55); --glass: rgba(14, 17, 26, .88); --menu: rgba(20, 23, 34, .96); --rim: none; }
 [data-solid] { --glass: #e9eef5; --panel: #f4f7fb; --pane: #fff; --card-pane: #eef1f6; --card: #fff; --menu: #f7f9fc; --dock: #dbe3ee; --cap: #fff; --frost: none; }
-[data-solid][data-look=dark], [data-solid] .win[data-app=terminal] { --glass: #232838; --panel: #2c3245; --pane: #171b27; --card-pane: #171b27; --card: #262b3b; --menu: #272c3d; --dock: #2a3042; --cap: #3a4157; }
+[data-solid][data-look=dark], [data-solid] .win.night { --glass: #232838; --panel: #2c3245; --pane: #171b27; --card-pane: #171b27; --card: #262b3b; --menu: #272c3d; --dock: #2a3042; --cap: #3a4157; }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -295,7 +295,7 @@ img { display: block; -webkit-user-drag: none; }
 .btn.primary { background: var(--accent); color: #fff; } .btn.primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
 .titlebar .btn { min-height: 34px; }
 .titlebar .btn:not(.group .btn) { position: relative; background: var(--cap); box-shadow: 0 0 0 .5px var(--edge), var(--cast-low), inset 0 1px 1px rgba(255, 255, 255, .5); }
-[data-look=dark] .titlebar .btn:not(.group .btn), [data-app=terminal] .titlebar .btn { box-shadow: 0 0 0 .5px var(--edge), var(--cast-low), inset 0 1px 1px rgba(255, 255, 255, .22); }
+[data-look=dark] .titlebar .btn:not(.group .btn), .night .titlebar .btn { box-shadow: 0 0 0 .5px var(--edge), var(--cast-low), inset 0 1px 1px rgba(255, 255, 255, .22); }
 .btn.round { width: 34px; padding: 0; }
 .group { display: flex; padding: 2px; }
 .titlebar .group .btn { min-height: 30px; min-width: 34px; padding: 0; background: none; } .titlebar .group .btn:hover:not(:disabled), .titlebar .group .btn.on { background: var(--fill); }

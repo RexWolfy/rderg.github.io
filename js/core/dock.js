@@ -7,7 +7,7 @@ import { apps, windows, windowsOf, windowKey, launch, setDockProbe, quit, front,
 import { popup } from './ui.js';
 import { emptyTrash } from './fileview.js';
 
-const PINNED = ['files', 'paddle', 'scribble', 'terminal', 'settings'];
+const PINNED = ['files', 'paddle', 'arcade', 'scribble', 'terminal', 'settings'];
 export const POSITIONS = { left: 'Left', bottom: 'Bottom', right: 'Right', top: 'Top' };
 
 export function startDock() {
@@ -32,7 +32,8 @@ export function startDock() {
   let shape = '';
   function render() {
     const running = [...new Set(windows.map(w => w.app))].filter(id => !PINNED.includes(id));
-    const ids = [...PINNED, ...running].filter(id => apps[id]);
+    // A phone only has room for a few.
+    const ids = (isPhone() ? PINNED.filter(id => id !== 'scribble') : [...PINNED, ...running]).filter(id => apps[id]);
     const small = isPhone() ? [] : windows.filter(w => w.minimized);
     const full = fs.list(fs.TRASH).length > 0;
     const next = JSON.stringify([ids, small.map(w => [windowKey(w), w.title]), full, isPhone()]);

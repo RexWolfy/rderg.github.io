@@ -11,6 +11,7 @@ A few places to start:
   - Drag a window to the left or right edge and it fills that half. Drag it to the top and it fills the screen.
   - The magnifying glass at the top finds apps, settings and files.
   - Paddle goes on the internet. Ours is called the Pond, and it has fourteen websites. We are very proud.
+  - The Arcade has five games. Two of them have a new puzzle every day.
   - Files you make in Scribble show up in Terminal, and the other way round.
   - Threw the wrong thing away? Open the Trash and put it back.
 
@@ -81,8 +82,9 @@ rderg
 const app = id => ({ app: id });
 export const systemSeed = () => ({
   Applications: {
-    'Files.app': app('files'), 'Paddle.app': app('paddle'), 'Scribble.app': app('scribble'),
+    'Files.app': app('files'), 'Paddle.app': app('paddle'), 'Arcade.app': app('arcade'), 'Scribble.app': app('scribble'),
     'Terminal.app': app('terminal'), 'Settings.app': app('settings'),
+    Games: { 'Skim.app': app('skim'), 'Moths.app': app('moths'), 'Meniscus.app': app('meniscus'), 'Lilypads.app': app('lilypads'), 'Tidewater.app': app('tidewater') },
   },
   System: {
     'version.txt': 'rdergOS 1.0 (Lagoon)\nbuilt 23 November 2026\n',

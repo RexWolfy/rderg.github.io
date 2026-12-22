@@ -59,7 +59,7 @@ function snapAt(x, y) {
 let count = 0;
 // The title bar floats over the body. `lead` and `tail` are controls that go in it, before and after the title.
 // With `side`, the body starts with a floating sidebar and the title sits to the right of it.
-export function openWindow({ app, title, width = 520, height = 380, minW = 260, minH = 160, x, y, body, menus, args, resizable = true, lead, tail, side = false }) {
+export function openWindow({ app, title, width = 520, height = 380, minW = 260, minH = 160, x, y, body, menus, args, resizable = true, lead, tail, side = false, night = false }) {
   const a = workArea();
   const n = count++ % 8;
   const rect = { w: Math.min(width, a.w - 12), h: Math.min(height, a.h - 12) };
@@ -75,7 +75,7 @@ export function openWindow({ app, title, width = 520, height = 380, minW = 260, 
     h('div', { class: 'title' }, name, sub),
     tail && h('div', { class: 'tail' }, tail),
     h('button', { class: 'more-btn cap', 'aria-label': 'Menu', onclick: () => phoneMenu(win) }, glyph('more', 20)));
-  const el = h('section', { class: 'win opening' + (side ? ' with-side' : ''), role: 'dialog', 'aria-label': title, tabIndex: -1, data: { app } }, bar, h('div', { class: 'win-body' }, body));
+  const el = h('section', { class: 'win opening' + (side ? ' with-side' : '') + (night ? ' night' : ''), role: 'dialog', 'aria-label': title, tabIndex: -1, data: { app } }, bar, h('div', { class: 'win-body' }, body));
   if (resizable) for (const d of ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']) el.append(h('div', { class: 'grip ' + d, data: { dir: d } }));
   else lights.lastChild.disabled = true;
 

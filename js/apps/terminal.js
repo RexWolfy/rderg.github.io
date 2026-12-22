@@ -82,7 +82,7 @@ function open({ cwd } = {}) {
 
   let win;
   win = openWindow({
-    app: 'terminal', title: 'Terminal', width: 620, height: 390, minW: 300, body: h('div', { class: 'terminal' }, screen, keys), args: { cwd: sh.cwd },
+    app: 'terminal', title: 'Terminal', width: 620, height: 390, minW: 300, night: true, body: h('div', { class: 'terminal' }, screen, keys), args: { cwd: sh.cwd },
     menus: () => [
       { title: 'Shell', items: [{ label: 'New Window', action: () => open({ cwd: sh.cwd }) }, { label: 'Show This Folder in Files', action: () => openPath(sh.cwd) }] },
       { title: 'Edit', items: [{ label: 'Clear Screen', key: 'Ctrl L', action: () => log.replaceChildren() }] }],

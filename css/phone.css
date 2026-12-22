@@ -21,7 +21,7 @@
 /* Windows */
 [data-phone] #windows { z-index: 45; }
 [data-phone] .win { inset: 0 !important; width: auto !important; height: auto !important; box-shadow: none; --glass: rgba(236, 241, 249, .8); }
-[data-phone][data-look=dark] .win, [data-phone] .win[data-app=terminal] { --glass: rgba(18, 21, 32, .84); }
+[data-phone][data-look=dark] .win, [data-phone] .win.night { --glass: rgba(18, 21, 32, .84); }
 [data-phone] .win::after, [data-phone] .grip, [data-phone] .lights { display: none; }
 [data-phone] .win:not(.active) { display: none; }
 [data-phone] .win.opening { animation: rise .26s cubic-bezier(.2, .9, .3, 1); }
