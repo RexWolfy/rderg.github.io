@@ -8,10 +8,11 @@ import { apps, launch, windows } from './wm.js';
 import { SITES, siteAt, address, urlOf, search } from '../sites/index.js';
 import { pageText } from '../sites/text.js';
 import { GAMES } from '../games/index.js';
-import { Player } from '../ditty/synth.js';
+import { Player, tickOf } from '../ditty/synth.js';
 import { read as readTune, SONGS } from '../ditty/songs.js';
 import { audio } from './sound.js';
 import { bank, count } from '../casino/bank.js';
+import * as story from '../story/index.js';
 import { DUCK, FORTUNES, PINGS, unknown } from './chatter.js';
 
 const C = { red: '\x1b[31m', green: '\x1b[32m', yellow: '\x1b[33m', blue: '\x1b[34m', cyan: '\x1b[36m', dim: '\x1b[2m', off: '\x1b[0m' };
@@ -110,7 +111,7 @@ export function makeShell(io) {
         }
         const name = args.shift();
         if (!name) { if (into && parts.length === 1) { fs.write(into, '', add); return true; } boom('There is nothing to run on one side of the “|”'); }
-        const cmd = Object.hasOwn(commands, name) && commands[name];
+        const cmd = Object.hasOwn(commands, name) ? commands[name] : story.isName(name) && { run: story.call };
         if (!cmd) boom(unknown(name, args, sh, commands));
         const r = await cmd.run({ args, text, sh, tty: last && !into });
         text = typeof r === 'string' ? r : '';
@@ -303,8 +304,9 @@ export const commands = {
     if (get('mute') || get('volume') <= 0) boom('The sound is off, and I don’t like to hum alone');
     const song = readTune(own ? SONGS[own] : fs.read(p)), a = audio();
     if (!a) boom('This browser has no voice');
-    humming = Object.assign(new Player(a), { once: true, onend: () => { humming = null; } });
+    const mine = humming = Object.assign(new Player(a), { once: true, onend: () => { humming = null; } }), at = story.hearSong(song);
     humming.start(song, () => song.order.map((b, i) => [i, b]));
+    if (at) setTimeout(() => { if (humming === mine && story.answer()) { mine.stop(); humming = null; } }, at * 16 * tickOf(song) * 1000);
     return 'Hmm hmm hmm. Type “hum stop” if it’s too much.';
   }),
   pebbles: def('The Arcade', 'pebbles', 'How many pebbles you have', () => { const n = bank().pebbles; return n === 1 ? '1 pebble' : count(n) + ' pebbles'; }),
@@ -338,6 +340,8 @@ export const commands = {
   dock: def('This computer', 'dock [left, bottom, right or top]', 'Move the Dock', ({ args }) => { if (!args[0]) return get('dockPos'); if (!['left', 'bottom', 'right', 'top'].includes(args[0])) boom('The Dock can go left, bottom, right or top'); set('dockPos', args[0]); }),
   date: def('This computer', 'date', 'The date and time', () => new Date().toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'medium', timeZone: get('zone') || undefined })),
   uptime: def('This computer', 'uptime', 'How long it has been on', () => { const m = Math.floor((Date.now() - started) / 60000); return `Up ${m < 60 ? m + (m === 1 ? ' minute' : ' minutes') : Math.floor(m / 60) + ' h ' + m % 60 + ' min'}, ${windows.length} ${windows.length === 1 ? 'window' : 'windows'} open`; }),
+  who: def('This computer', 'who', 'Who is on', () => story.who(user())),
+  ps: def('This computer', 'ps', 'What is running, and who asked', () => story.ps()),
   whoami: def('This computer', 'whoami', 'Your user name', () => user()),
   sysinfo: def('This computer', 'sysinfo', 'About this computer, with a picture', () => {
     const pic = ['      .      ', '     / \\     ', '    /   \\    ', '   /  .  \\   ', '  |  /    |  ', '  | (     |  ', "   \\ '.  /   ", "    '---'    "];
@@ -357,6 +361,7 @@ export const commands = {
   false: def(null, 'false', 'Fail at nothing', () => false),
   sudo: def(null, 'sudo <command>', 'Ask nicely', () => boom('You are a guest here. rderg has the only key.')),
   edit: def(null, 'edit <file>', 'Open a file in Scribble', ({ args, sh }) => { const p = sh.path(some(args, 'file').join(' ')); if (!fs.exists(p)) fs.touch(p); sh.io.open(p); }),
+  fan: def(null, 'fan', 'About the fan', () => story.fan()),
   hello: def(null, 'hello', 'Hello', () => `Hello, ${get('userName')}.`),
 };
 // Works out a sum. Only numbers, brackets and + - * / ^ % are understood.

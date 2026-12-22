@@ -96,7 +96,7 @@
 .pcard { --face: #fffdf5; display: block; padding: 0; text-align: left; color: var(--c); background: linear-gradient(165deg, #fff, var(--face) 60%); box-shadow: 0 0 0 .7px rgba(40, 40, 70, .35), 0 2px 5px rgba(50, 35, 20, .22); transition: transform .22s cubic-bezier(.2, .8, .3, 1); touch-action: none; }
 .s0 { --c: #c96a00; } .s1 { --c: #d63a2b; } .s2 { --c: #057c9c; --face: #e6f4f9; } .s3 { --c: #4740c0; --face: #ebebfb; }
 .pcard.s2 { --face: #e3f3f9; } .pcard.s3 { --face: #e9e9fb; }
-.corner { position: absolute; left: 9%; top: 3%; display: flex; align-items: center; gap: .16em; font-weight: 700; font-size: var(--f, calc(var(--cw) * .33)); line-height: 1.22; letter-spacing: -.03em; } .mini { width: .72em; height: .72em; }
+.corner { position: absolute; left: 9%; top: 3%; display: flex; align-items: center; gap: .16em; font-weight: 700; font-size: var(--f, calc(var(--cw) * .33)); line-height: 1.22; letter-spacing: -.03em; } .corner .mini { width: .72em; height: .72em; }
 .pcard .big { position: absolute; width: 58%; left: 21%; bottom: 11%; }
 .pcard.under { box-shadow: none; } .washed .pcard { pointer-events: none; }
 .pcard.free { cursor: grab; } .pcard:focus-visible { outline: 3px solid #1a6fe8; } .pcard.held { cursor: grabbing; transition: none; box-shadow: 0 12px 26px rgba(40, 30, 20, .4); } .pcard.sel:not(.held) { box-shadow: 0 0 0 3px #1a6fe8, 0 8px 18px rgba(40, 30, 20, .35); }

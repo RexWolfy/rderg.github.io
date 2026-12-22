@@ -24,7 +24,7 @@ export const HOME_PAGE = 'dredge.pond/';
 
 // Splits what someone typed into a place on the Pond, or a search when it isn't an address.
 export function address(text) {
-  const t = text.trim().replace(/^\w+:\/\//, '').replace(/^www\./, '');
+  const t = text.trim().replace(/^(\w+:)?\/\//, '').replace(/^www\./, '');
   const m = /^([a-z0-9-]+\.pond)(\/[^\s?#]*)?(\?[^\s#]*)?$/i.exec(t) || (siteAt(t.toLowerCase() + '.pond') && [, t + '.pond']);
   if (m) return { host: m[1].toLowerCase(), path: m[2] || '/', query: m[3] || '' };
   if (!t) return address(HOME_PAGE);

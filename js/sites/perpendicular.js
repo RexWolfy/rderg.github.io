@@ -1,5 +1,7 @@
 // The Hotel Perpendicular. Art Deco: symmetry, gold, and everything pointing up.
 import { esc, about } from './kit.js';
+import { W, is } from '../story/index.js';
+import { scrap } from '../story/scrap.js';
 
 export const fonts = ['400 16px Limelight', '400 16px "Josefin Sans"'];
 const G = '#d9b461';
@@ -19,6 +21,7 @@ const frame = inner => `<div class="gate"><header><a href="/" aria-label="The Ho
 export default function (ctx) {
   if (ctx.path === '/') return lift(ctx);
   if (ctx.path === '/register') return register(ctx);
+  if (ctx.path === W.hotel.path) return corridor(ctx);
   ctx.missing();
 }
 
@@ -35,8 +38,19 @@ function lift(ctx) {
     ctx.$('.num').textContent = n === 13 ? 'Floor' : `Floor ${n}`; ctx.$('.room h2').textContent = name; ctx.$('.text').textContent = text;
   };
   const aim = i => { ctx.$('.hand').style.transform = `rotate(${-90 + 180 * (i + .6) / (ROOMS.length + .2)}deg)`; ctx.$$('[data-i]').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); };
+  let asked = 0;
+  function again() {
+    const say = ctx.load('been', false) ? W.hotel.press.at(-1) : W.hotel.press[asked++];
+    ctx.$('.text').textContent = say;
+    ctx.play(say === W.hotel.press.at(-1) ? 'glass' : 'click');
+    if (say !== W.hotel.press.at(-1)) return;
+    busy = true; car.classList.remove('open');
+    ctx.later(1700, () => ctx.go('//perpendicular.pond' + W.hotel.path));
+  }
   function ride(i) {
-    if (busy || i === at) return;
+    if (i !== at) asked = 0;
+    if (busy) return;
+    if (i === at) { if (ROOMS[i][0] === 13) again(); return; }
     busy = true;
     const far = Math.abs(i - at), wait = ctx.calm ? 0 : 500 + far * 260;
     car.classList.remove('open');
@@ -50,12 +64,12 @@ function lift(ctx) {
   ctx.later(350, () => car.classList.add('open'));
 }
 
-const REGULARS = [['A. Heron', 31, 'Came for the fish. There are no fish.'], ['Maureen', 1, 'Looking for my train.'], ['T. and Disk 2', 9, 'my hamster LOVED the vertical bed!!'], ['Signed with a sock', 22, 'Danced alone.'], ['(no name)', 13, 'How did I get here']];
+const regulars = () => [['A. Heron', 31, 'Came for the fish. There are no fish.'], ['Maureen', 1, 'Looking for my train.'], ['T. and Disk 2', 9, 'my hamster LOVED the vertical bed!!'], ['Signed with a sock', 22, 'Danced alone.'], ['(no name)', 13, 'How did I get here'], ...(is('done') ? [W.hotelGuest] : [])];
 function register(ctx) {
   ctx.title('The register');
   const mine = ctx.load('stay', null);
   ctx.html(frame(`<main class="reg"><h2>The Register</h2><table><thead><tr><th>Guest</th><th>Floor</th><th>Remarks</th></tr></thead><tbody></tbody></table>${mine ? `<p class="key">Your key is on hook ${mine.floor}. The hook is quite high up.</p>` : `<form><label>Name<input name="who" maxlength="24" required autocomplete="off"></label><label>Remarks<input name="note" maxlength="60" autocomplete="off"></label><button>Sign</button></form>`}</main>`));
-  ctx.$('tbody').innerHTML = [...REGULARS, ...(mine ? [[mine.who, mine.floor, mine.note || 'Said nothing, beautifully.']] : [])].map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+  ctx.$('tbody').innerHTML = [...regulars(), ...(mine ? [[mine.who, mine.floor, mine.note || 'Said nothing, beautifully.']] : [])].map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
   ctx.$('form')?.addEventListener('submit', e => {
     e.preventDefault();
     const f = e.target.elements;
@@ -64,4 +78,24 @@ function register(ctx) {
     ctx.play('glass');
     register(ctx);
   });
+}
+
+// Every lamp also changes the ones next to it.
+function corridor(ctx) {
+  const T = W.hotel;
+  ctx.title(T.title);
+  ctx.save('been', true);
+  let on = is('b') ? Array(9).fill(true) : ctx.load('lamps', Array(9).fill(false));
+  ctx.html(frame(`<main class="hall"><h2>${T.head}</h2><p class="text"></p><div class="lamps" role="group" aria-label="${T.head}">${on.map((_, i) => `<button data-lamp="${i}" aria-label="Lamp ${i + 1}"><svg viewBox="0 0 80 96" aria-hidden="true"><path class="ray" d="M40 38V2M40 38L14 10M40 38L66 10M40 38L2 30M40 38L78 30" stroke="${G}" stroke-width="2"/><path class="glassy" d="M18 22H62L52 62H28z" stroke="${G}" stroke-width="3" stroke-linejoin="round"/><path d="M34 22L37 62M46 22L43 62" stroke="${G}" stroke-width="1.5"/><path d="M26 62H54V70H46V86L40 94L34 86V70H26z" fill="${G}"/></svg></button>`).join('')}</div><div class="wall"></div><p><a href="/">${T.back}</a></p></main>`));
+  const lit = () => on.every(Boolean);
+  const show = () => { ctx.$$('[data-lamp]').forEach((b, i) => b.setAttribute('aria-pressed', String(on[i]))); ctx.$('.hall').classList.toggle('lit', lit()); ctx.$('.text').textContent = lit() ? T.lit : T.text; };
+  ctx.$$('[data-lamp]').forEach((b, i) => b.addEventListener('click', () => {
+    if (lit()) return;
+    for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = i % 3 + dx, y = Math.floor(i / 3) + dy; if (x >= 0 && x < 3 && y >= 0 && y < 3) on[y * 3 + x] = !on[y * 3 + x]; }
+    ctx.save('lamps', on); ctx.play(lit() ? 'glass' : 'click'); show();
+    if (lit()) hang(true);
+  }));
+  const hang = move => { const el = scrap(ctx, 'b', ctx.$('.wall')); if (move) el?.scrollIntoView({ block: 'nearest', behavior: ctx.calm ? 'auto' : 'smooth' }); };
+  show();
+  if (lit()) hang();
 }

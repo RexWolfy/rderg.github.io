@@ -4,7 +4,7 @@ import { register, openWindow } from '../core/wm.js';
 import { makeShell, complete, user } from '../core/shell.js';
 import { openPath } from '../core/fileview.js';
 
-const STYLES = { 31: 'c-red', 32: 'c-green', 33: 'c-yellow', 34: 'c-blue', 36: 'c-cyan', 2: 'c-dim' };
+const STYLES = { 31: 'c-red', 32: 'c-green', 33: 'c-yellow', 34: 'c-blue', 36: 'c-cyan', 93: 'c-glow', 2: 'c-dim' };
 
 function open({ cwd } = {}) {
   const log = h('div', { class: 'log', role: 'log', 'aria-live': 'polite' });

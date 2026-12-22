@@ -1,5 +1,7 @@
 // Tobias's homepage. The GeoCities look: everything he likes, all at once.
 import { esc, about } from './kit.js';
+import { emit } from '../core/util.js';
+import { W, is, essay as whole } from '../story/index.js';
 
 export const fonts = ['400 16px "Comic Neue"', '700 16px "Comic Neue"'];
 const ham = (hat = '', extra = '') => `<svg class="ham" viewBox="0 0 120 96" aria-hidden="true"><g stroke="#5a2d0c" stroke-width="3" stroke-linejoin="round"><circle cx="32" cy="26" r="11" fill="#e79a4c"/><circle cx="88" cy="26" r="11" fill="#e79a4c"/><circle cx="32" cy="26" r="5" fill="#ffb9c4" stroke="none"/><circle cx="88" cy="26" r="5" fill="#ffb9c4" stroke="none"/><path d="M60 14c32 0 47 24 47 46S88 90 60 90 13 82 13 60s15-46 47-46z" fill="#f0a95c"/><path d="M60 50c22 0 35 9 35 22S80 88 60 88 25 85 25 72s13-22 35-22z" fill="#fff6e6" stroke="none"/></g><circle cx="41" cy="44" r="5.500" fill="#201008"/><circle cx="79" cy="44" r="5.500" fill="#201008"/><circle cx="43" cy="42" r="2" fill="#fff"/><circle cx="81" cy="42" r="2" fill="#fff"/><path d="M55 54h10l-5 6zM60 60v4q-6 6-11 1M60 64q6 6 11 1" fill="#ff7d92" stroke="#5a2d0c" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/><path d="M57 67h6v6h-6z" fill="#fff" stroke="#5a2d0c" stroke-width="1.500"/>${hat}${extra}</svg>`.replaceAll('.500', '.5');
@@ -32,7 +34,7 @@ function home(ctx) {
   <section class="book" id="book"><h2>~ guestbook ~</h2><ul></ul><form><label>name <input name="who" maxlength="24" required autocomplete="off"></label><label>say something nice <input name="say" maxlength="90" required autocomplete="off"></label><button>SIGN IT!!!</button></form></section>
   <div class="ring"><p>This site is part of the <b>RING OF THE POND</b></p><p><a href="//mothlight.pond/">&lt;&lt; prev</a> <a href="#" class="lucky">random</a> <a href="//leftsocks.pond/">next &gt;&gt;</a></p></div>
   ${NOTE}`, false) + `<div class="cursor" aria-hidden="true"></div>`);
-  const book = () => { ctx.$('.book ul').innerHTML = [...SIGNED, ...ctx.load('book', [])].reverse().map(([w, s]) => `<li><b>${esc(w)}</b> says: ${esc(s)}</li>`).join(''); };
+  const book = () => { ctx.$('.book ul').innerHTML = [...SIGNED, ...(is('met') ? [W.tobias.w, W.tobias.reply] : []), ...(is('done') ? [W.tobias.wNow] : []), ...ctx.load('book', [])].reverse().map(([w, s]) => `<li><b>${esc(w)}</b> says: ${esc(s)}</li>`).join(''); };
   book();
   ctx.$('form').addEventListener('submit', e => {
     e.preventDefault();
@@ -85,8 +87,14 @@ function disk2(ctx) {
   ctx.$('.feed .ham').style.setProperty('--fat', Math.min(1.35, 1 + n * .012));
 }
 function essay(ctx) {
+  const T = W.tobias;
+  if (is('done')) {
+    ctx.title(T.title);
+    return ctx.html(wrap(`<h1 class="plain">${esc(T.title)}</h1><div class="paper"><p class="big">${esc(W.essay[0])}</p>${whole().slice(1).map(l => `<p>${esc(l)}</p>`).join('')}<p class="red">${esc(T.mark)}</p></div><p class="mid">${esc(T.after)}</p>`));
+  }
   ctx.title('MY ESSAY (what I remember)');
-  ctx.html(wrap(`<h1 class="plain">My Essay</h1><p class="mid">The real one was four pages and it was <b>brilliant</b>. Then I put it in the Trash for ONE SECOND to see what it looked like in there.</p><div class="paper"><p class="big">The Lake, by Tobias</p><p>The lake is a very important lake. It is wet for three reasons.</p><p>The first reason was really good.</p><p>In conclusion, that is why ducks.</p><p class="red">Tobias, where is the middle? 4/10</p></div><p class="mid">rderg wrote me a letter to say sorry. The Trash asks first now. So actually I fixed the computer, with my sadness.</p>`));
+  ctx.html(wrap(`<h1 class="plain">My Essay</h1><p class="mid">The real one was four pages and it was <b>brilliant</b>. Then I put it in the Trash for ONE SECOND to see what it looked like in there.</p><div class="paper"><p class="big">The Lake, by Tobias</p><p>The lake is a very important lake. It is wet for three reasons.</p><p>The first reason was really good.</p><p>In conclusion, that is why ducks.</p><p class="red">Tobias, where is the middle? 4/10</p></div><p class="mid">rderg wrote me a letter to say sorry. The Trash asks first now. So actually I fixed the computer, with my sadness.</p>${is('met') ? `<p class="mid">${esc(is('up') ? T.ask : T.note)}</p>` : ''}${is('up') ? `<p class="mid"><button class="give">${esc(T.give)}</button></p>` : ''}`));
+  ctx.$('.give')?.addEventListener('click', () => { emit('story-given'); ctx.later(1200, () => essay(ctx)); });
 }
 function links(ctx) {
   ctx.title('COOL LINKS');

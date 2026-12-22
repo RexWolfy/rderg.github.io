@@ -9,6 +9,7 @@ import { openPath } from '../core/fileview.js';
 import { documentFor } from '../core/save.js';
 import { audio } from '../core/sound.js';
 import { has } from '../casino/bank.js';
+import { hearBar, hearKey } from '../story/index.js';
 import { SCALES, KEYS, LAYERS, ROWS, STEPS, voicesOf, desk, sound, tickOf, Player, record } from '../ditty/synth.js';
 import { SONGS, LETTERS, blank, read, write, surprise } from '../ditty/songs.js';
 
@@ -174,6 +175,7 @@ function open({ path = null, song: named } = {}) {
       if (e.place !== place) { place = e.place; strip(); }
       if (whole && e.bar !== bar && !hand) { bar = e.bar; strip(); }
       if (e.bar === bar) head = e.step;
+      if (e.step === STEPS - 1 && hearBar(song, e.bar)) { toggle(); break; }
       for (const l of LAYERS) if (!song.parts[l].mute) for (const n of song.bars[e.bar][l]) if (n[0] === e.step) {
         lit.set(n, now);
         if (!calm() && e.bar === bar && (l === layer || (layer !== 'beat' && l !== 'beat'))) { const [x, y, w, hh] = rect(n[0], n[1], 1); rings.push({ x: x + w / 2, y: y + hh / 2, t: now, l, big: l === layer ? 64 : 34 }); }
@@ -276,6 +278,7 @@ function open({ path = null, song: named } = {}) {
     else if (/^Digit[1-4]$/.test(e.code)) { layer = LAYERS[e.code[5] - 1]; drawAll(); }
     else if (r >= 0 && r < rows() && !e.repeat) {
       tap(r);
+      if (layer !== 'beat' && hearKey(r) && player?.playing) toggle();
       if (taking && player?.playing && head >= 0) {
         // Whichever step is nearer: this one, or the next.
         const late = (player.audio.ctx.currentTime - (player.here?.t || 0)) / tickOf(song), s = (head + (late > .55 ? 1 : 0)) % STEPS;

@@ -13,3 +13,4 @@
 :focus-visible { outline: 2px solid #ffff40; outline-offset: 2px; }
 .about { margin-top: 18px; font-size: 21px; color: #aaa; } .about summary { text-align: center; padding: 6px; } .about p { margin: 10px 0; color: #40ffff; }
 @container page (max-width: 560px) { .fast button { padding: .8em .5em; margin: -.8em 0; } .keys { grid-template-columns: repeat(5, 1fr); gap: 8px; } .keys button { min-height: 54px; } }
+.glued { position: relative; z-index: 2; width: 100%; max-width: 470px; margin-top: calc(min((100cqw - 20px) / 22.4, 36px) * -5.6); padding: 0 8px; box-sizing: border-box; } .glued:empty { display: none; }

@@ -1,5 +1,6 @@
 // What is on the disk the first time the machine starts.
 import { SONGS } from '../ditty/songs.js';
+import { systemFiles } from '../story/index.js';
 
 const README = `Hello, and welcome to rdergOS.
 
@@ -93,5 +94,6 @@ export const systemSeed = () => ({
   System: {
     'version.txt': 'rdergOS 1.0 (Lagoon)\nbuilt 23 November 2026\n',
     'Please do not touch.txt': 'This folder keeps the machine running. It is read-only because I know what people are like.\n',
+    ...systemFiles(),
   },
 });

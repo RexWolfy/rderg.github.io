@@ -5,6 +5,8 @@ import { startWallpaper } from './core/wallpaper.js';
 import { startDesktop } from './core/desktop.js';
 import { startDock } from './core/dock.js';
 import { startDuck } from './core/duck.js';
+import './story/lake.js';
+import { startLamp } from './story/lamp.js';
 import { startMenubar } from './core/menubar.js';
 import { watchIdle } from './core/saver.js';
 import { boot, startPower } from './core/power.js';
@@ -33,6 +35,7 @@ watchIdle();
 startPower();
 desktop.arrange();
 startDuck();
+startLamp();
 
 addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === 'KeyK' && !document.querySelector('.dialog-shade, .boot, .off, .saver')) { e.preventDefault(); return toggleSearch(); }

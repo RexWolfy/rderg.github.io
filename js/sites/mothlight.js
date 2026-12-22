@@ -1,5 +1,8 @@
 // Moth & Lantern, a tea room for moths. Art Nouveau: long curling stems, and nothing straight.
 import { about } from './kit.js';
+import { W, is } from '../story/index.js';
+import { scrap } from '../story/scrap.js';
+import { findMoon } from '../story/moon.js';
 
 export const fonts = ['400 16px Federo', '400 16px Newsreader'];
 const wing = (a, b, spot, line) => `<path d="M2 2C14-46 66-74 96-52C108-42 98-8 72 6C48 18 18 16 2 8z" fill="${a}"/><path d="M2 8C30 12 62 18 64 44C66 66 44 78 28 66C14 56 4 32 2 14z" fill="${b}"/><g fill="none" stroke="${line}" stroke-width="1.6" stroke-linecap="round"><path d="M8 0C28-26 62-44 92-46M8 2C32-12 66-22 94-26M8 4C32 2 56 0 80-4M8 14C24 26 40 42 42 66M6 14C22 20 46 32 60 48"/></g><circle cx="64" cy="-28" r="10" fill="${spot}"/><circle cx="64" cy="-28" r="4.5" fill="${line}"/><circle cx="42" cy="42" r="7" fill="${spot}"/><circle cx="42" cy="42" r="3" fill="${line}"/>`;
@@ -20,7 +23,7 @@ export default function (ctx) {
   let night = h >= 18 || h < 6, bill = 0;
   ctx.html(`<div class="flock" aria-hidden="true"></div><header><svg class="frame" viewBox="-320 0 640 740" aria-hidden="true"><defs><radialGradient id="glow"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#f3c560"/><stop offset="1" stop-color="#d98f35"/></radialGradient></defs><circle class="halo2" cx="0" cy="250" r="206"/><circle class="halo" cx="0" cy="250" r="178" fill="url(#glow)"/><circle cx="0" cy="250" r="190" fill="none" stroke="#7f8b4a" stroke-width="5"/><g fill="none" stroke="#8a3f2a" stroke-width="2" opacity=".5">${Array.from({ length: 24 }, (_, i) => { const a = i / 24 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); return `<path d="M${(c * 100).toFixed(1)} ${(250 + s * 100).toFixed(1)}Q${(c * 140 - s * 14).toFixed(1)} ${(250 + s * 140 + c * 14).toFixed(1)} ${(c * 176).toFixed(1)} ${(250 + s * 176).toFixed(1)}"/>`; }).join('')}</g>${stem}<g transform="scale(-1 1)">${stem}</g></svg><div class="big">${moth()}</div><div class="name"><h1>Moth <i>&amp;</i> Lantern</h1><p>A tea room for moths</p></div></header>
   <main><section class="shut"><h2>Closed until dusk</h2><p>It is daytime. Our guests are asleep in the curtains and must not be shaken.</p><button class="draw">Draw the curtains</button></section>
-  <section class="card"><h2>This evening</h2><ul>${MENU.map(([n, d], i) => `<li><button data-i="${i}"><b>${n}</b><span>${d}</span></button></li>`).join('')}</ul><p class="say" aria-live="polite">Tap a dish to order it.</p></section>
+  <section class="card"><h2>This evening</h2><ul>${MENU.map(([n, d], i) => `<li><button data-i="${i}"><b>${n}</b><span>${d}</span></button></li>`).join('')}</ul><p class="say" aria-live="polite">Tap a dish to order it.</p><div class="till"></div></section>
   <section class="rules"><h2>House rules</h2><p>One moth to a lamp. No eating the curtains, the left one used to be longer. Butterflies are welcome, but will find it dark.</p><button class="dawn">Open the curtains</button></section></main><footer>${NOTE}</footer>`);
   const flock = ctx.$('.flock'), kinds = [['#c9a46a', '#9c7444'], ['#a8ac7c', '#7f8b4a'], ['#d8c9a6', '#b39f78'], ['#b9838a', '#8c5667']];
   const moths = Array.from({ length: ctx.phone ? 6 : 9 }, (_, i) => { const d = document.createElement('div'); d.innerHTML = moth(...kinds[i % 4]); flock.append(d); d.style.setProperty('--f', (.16 + i % 3 * .05) + 's'); return { d, x: 60 + i * 90, y: 200 + i % 3 * 90, vx: 0, vy: 0, a: i * 1.7, s: .7 + i % 3 * .22, far: 46 + i * 15 }; });
@@ -45,9 +48,35 @@ export default function (ctx) {
   });
   ctx.$('.draw').addEventListener('click', () => { night = true; ctx.play('minimize'); settle(); ctx.view.scrollTo({ top: 0, behavior: ctx.calm ? 'auto' : 'smooth' }); });
   ctx.$('.dawn').addEventListener('click', () => { night = false; ctx.play('minimize'); settle(); ctx.view.scrollTo({ top: 0 }); });
+  // Puts a moon where the lantern was.
+  const hang = src => {
+    const box = ctx.$('.halo'), NS = 'http://www.w3.org/2000/svg', img = document.createElementNS(NS, 'image');
+    ctx.$('.moon')?.remove();
+    for (const [k, v] of Object.entries({ class: 'moon', href: src, x: -178, y: 72, width: 356, height: 356 })) img.setAttribute(k, v);
+    box.after(img);
+  };
+  async function moon() {
+    if (ctx.load('moon', '')) return void (ctx.$('.say').textContent = W.moth.again);
+    if (is('c')) return void (ctx.$('.say').textContent = W.moth.again);
+    ctx.$('.say').textContent = W.moth.ask;
+    const got = await findMoon(), mine = ++looked;
+    ctx.later(got.say === W.moth.none ? 2600 : 1500, () => {
+      if (mine !== looked) return;
+      ctx.$('.say').textContent = got.say;
+      if (!got.moon) return;
+      ctx.save('moon', got.moon); hang(got.moon); ctx.play('glass');
+      ctx.view.scrollTo({ top: 0, behavior: ctx.calm ? 'auto' : 'smooth' });
+      ctx.later(ctx.calm ? 600 : 3200, pay);
+    });
+  }
+  let looked = 0;
+  const pay = () => { if (ctx.$('.scrap')) return; const el = scrap(ctx, 'c', ctx.$('.till'), W.moth.keep); el?.scrollIntoView({ block: 'center', behavior: ctx.calm ? 'auto' : 'smooth' }); };
+  if (ctx.load('moon', '')) { hang(ctx.load('moon', '')); if (!is('c')) scrap(ctx, 'c', ctx.$('.till'), W.moth.keep); }
   ctx.$$('[data-i]').forEach(b => b.addEventListener('click', () => {
+    if (+b.dataset.i === 6) { ctx.play('glass'); return moon(); }
+    looked++;
     bill++; ctx.play('glass');
-    ctx.$('.say').textContent = +b.dataset.i === 6 ? 'We are out of moon. We are always out of moon.' : bill % 6 === 0 ? 'That is a great deal for somebody your size.' : REPLY[(bill + +b.dataset.i) % REPLY.length];
+    ctx.$('.say').textContent = bill % 6 === 0 ? 'That is a great deal for somebody your size.' : REPLY[(bill + +b.dataset.i) % REPLY.length];
   }));
   settle();
 }

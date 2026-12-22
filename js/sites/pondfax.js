@@ -1,5 +1,7 @@
 // Pondfax. Teletext: 40 letters across, 24 down, eight colours, and a number for every page.
 import { about } from './kit.js';
+import { W, is } from '../story/index.js';
+import { scrap } from '../story/scrap.js';
 
 export const fonts = ['16px VT323'];
 // Text markup: ^r ^g ^y ^b ^m ^c ^w ^k change the letter colour, and ^R ^G and so on change the colour behind it.
@@ -22,6 +24,7 @@ const PAGES = {
   700: ['#^mSMALL ADS', '', '^yFOR SALE ^wHat. Barely used. Tel. Gasp 4', '', '^yWANTED ^wRight sock, red. Long story.', '^w  See leftsocks.pond', '', '^ySWAP ^wMy brother’s drum kit for quiet.', '', '^yFREE ^wBricks. We keep finding more.', '^w  See brick.pond', '', '^yLESSONS ^wLearn to whistle by post.', '^w  Send breath.', '', '^yHELLO ^wMum. It is Rowan. I am on page', '^w  700.', '', '', '^yIndex 100'],
   404: ['#^wPAGE NOT FOUND', '', '^cYou found it, though.', '', '^wThis is the page about the page that is', '^wnot here. It is quite proud of itself.', '', '^wIt gets about four visitors a year and', '^wthey all say the same thing.', '', '^gGo on. Say it.', '', '', '', '', '', '', '', '^yBack to the index 100'],
 };
+PAGES[W.pondfax.n] = W.pondfax.lines;
 const QUIZ = [['How many ducks make a crowd?', ['Three', 'Two and a goose', 'Any, if you have bread', 'Eleven'], 2, 'Correct. We have seen it happen.'], ['What is a brick’s favourite time?', ['Noon', 'It has no favourite', 'Four', 'Load o’clock'], 1, 'Correct. A brick is above that.'], ['Which floor does the Hotel Perpendicular not have?', ['Thirteen', 'Twelve', 'A wooden one', 'Forty-one'], 0, 'Correct. Please do not press it.'], ['Where is the remote?', ['Kitchen', 'In your hand', 'Fridge', 'Under the sofa'], 3, 'Correct. It always was.']];
 const SUBS = ['[A CHAIR IS SAT IN]', '[YOU BREATHE, FAIRLY WELL]', '[SOMEBODY ELSE’S FRIDGE]', '[TENSE MUSIC, NEXT DOOR]', '[THE COMPUTER HUMS, OFF KEY]', '[A THOUGHT, INTERRUPTED]', '[DISTANT DUCK]', '[NOTHING, BUT LOUDER]', '[THEY KNOW YOU ARE READING THIS]', '[SHOE NOISES]'];
 const NOTE = about('?', `<p>About this design: Teletext, the text pages hidden in television signals from the 1970s until the 2010s.</p><p>A page is 40 letters wide and 24 lines tall, and that is the whole budget. There are eight pure colours, on black, and pictures are built from the same blocks as the letters. With so little room, colour does the work of a layout: yellow for numbers, cyan for the opening line, white for the rest. You ask for pages by number and wait for them to come round.</p>`);
@@ -29,7 +32,7 @@ const NOTE = about('?', `<p>About this design: Teletext, the text pages hidden i
 export default function (ctx) {
   if (ctx.path !== '/') return ctx.missing();
   ctx.title('Pondfax');
-  ctx.html(`<div class="set"><div class="tube"><p class="bar"><span class="p"></span><span class="name"> PONDFAX </span><span class="n"></span><span class="t"></span></p><div class="body"></div><div class="fast"></div></div></div>
+  ctx.html(`<div class="set"><div class="tube"><p class="bar"><span class="p"></span><span class="name"> PONDFAX </span><span class="n"></span><span class="t"></span></p><div class="body"></div><div class="fast"></div></div></div><div class="glued"></div>
     <div class="pad"><div class="keys" role="group" aria-label="Page number">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button data-n="${n}">${n}</button>`).join('')}</div>${NOTE}</div>`);
   const body = ctx.$('.body');
   let page = 100, typed = '', spin = 0, quiz = 0, right = 0, told = null, sub = 0;
@@ -67,11 +70,13 @@ export default function (ctx) {
   function caption() { paint([{ at: [0, 1], t: '^gSubtitles for real life' }, { at: [0, 3], t: '^wLook around you. We will do the words.' }, { at: [Math.max(0, Math.floor((40 - SUBS[sub].length) / 2)), 17], t: '^y' + SUBS[sub] }]); }
   function show(n) {
     page = n; typed = ''; ctx.save('page', n);
+    ctx.$('.scrap')?.remove();
     ctx.$('.n').textContent = n; ctx.$('.p').textContent = 'P' + n; ctx.$('.set').classList.remove('hunt');
     ctx.view.scrollTop = 0;
     if (n === 600) { quiz = right = 0; told = null; return showQuiz(); }
     fast([['News', 101], ['Ducks', 200], ['TV', 400], ['Index', 100]]);
     n === 888 ? caption() : paint(PAGES[n]);
+    if (n === W.pondfax.n && !is('a')) scrap(ctx, 'a', ctx.$('.glued'), W.pondfax.small);
   }
   // The counter rolls round until it meets the page you asked for.
   function hunt(n) {

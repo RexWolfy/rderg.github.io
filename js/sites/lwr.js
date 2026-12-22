@@ -1,5 +1,6 @@
 // Lower Wickling Railway. The International Typographic Style: a grid, one typeface, and facts.
 import { about } from './kit.js';
+import { W, is } from '../story/index.js';
 
 export const fonts = ['400 16px Inter', '700 16px Inter'];
 // One train goes from end to end and back, all day. Minutes from Lower Wickling.
@@ -79,6 +80,6 @@ function conditions(ctx) {
 }
 function lost(ctx) {
   ctx.title('LWR: Lost property');
-  const rows = [['4 Dec', 'Umbrella, black', 'Wickling Parkway', '61 of these'], ['9 Dec', 'Trombone', 'Little Thrum', 'Still warm'], ['11 Dec', 'Left sock', 'Thrum Junction', 'Refuses to give a statement'], ['12 Dec', 'A single brick', 'Nether Gasp', 'No note'], ['15 Dec', 'Essay, 9 pages', 'Upper Wickling', 'Quite good'], ['16 Dec', 'Moth', 'Lower Wickling', 'Has settled in'], ['18 Dec', 'Sense of direction', 'Gasp Tunnel Halt', 'Owner cannot find us'], ['19 Dec', 'Umbrella, black', 'On the train', '62 of these']];
+  const rows = [['4 Dec', 'Umbrella, black', 'Wickling Parkway', '61 of these'], ['9 Dec', 'Trombone', 'Little Thrum', 'Still warm'], ['11 Dec', 'Left sock', 'Thrum Junction', 'Refuses to give a statement'], ['12 Dec', 'A single brick', 'Nether Gasp', 'No note'], ['15 Dec', 'Essay, 9 pages', 'Upper Wickling', 'Quite good'], ['16 Dec', 'Moth', 'Lower Wickling', 'Has settled in'], ['18 Dec', 'Sense of direction', 'Gasp Tunnel Halt', 'Owner cannot find us'], ['19 Dec', 'Umbrella, black', 'On the train', '62 of these'], ...(is('done') ? [W.lost] : [])];
   ctx.html(frame(`<section class="hero"><h1>Lost,<br>and found.</h1></section>`, `<section class="grid board lostlist"><h2>${rows.length} items</h2><table><thead><tr><th>Date</th><th>Item</th><th>Found</th><th>Remarks</th></tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="answer">Collect from Maureen at Lower Wickling. <span>Describe the item. Do not say “umbrella”.</span></p></section>`));
 }
