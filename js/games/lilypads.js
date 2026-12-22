@@ -6,8 +6,8 @@ const NS = 'http://www.w3.org/2000/svg', LIVES = 3, S = 50, W3 = Math.sqrt(3);
 const leaf = r => { const a = -.62, b = -.12; return `M${.12 * r} ${-.06 * r}L${Math.cos(a) * r} ${Math.sin(a) * r}A${r} ${r} 0 1 0 ${Math.cos(b) * r} ${Math.sin(b) * r}Z`; };
 const VEINS = [0.5, 1.2, 1.9, 2.6, 3.3, 4, 4.75].map(a => `M0 0L${Math.cos(a) * 30} ${Math.sin(a) * 30}`).join('');
 const FROG = `<g class="frog"><ellipse cx="0" cy="13" rx="25" ry="9" fill="#04303a" opacity=".25"/><path d="M-24 6c-9 2-9 11 0 9zM24 6c9 2 9 11 0 9z" fill="#2f8c42"/><ellipse cx="0" cy="3" rx="23" ry="16" class="f-body"/><circle cx="-11" cy="-12" r="9" class="f-body"/><circle cx="11" cy="-12" r="9" class="f-body"/><ellipse cx="0" cy="9" rx="15" ry="8" fill="#e6f7b9" opacity=".6"/>
-<g class="eyes"><circle cx="-11" cy="-13" r="6" fill="#fff"/><circle cx="11" cy="-13" r="6" fill="#fff"/><circle cx="-10" cy="-13" r="3.200" fill="#10241a"/><circle cx="10" cy="-13" r="3.200" fill="#10241a"/></g><path class="smile" d="M-9 4q9 6 18 0" fill="none" stroke="#124a24" stroke-width="2.600" stroke-linecap="round"/><circle class="gasp" cx="0" cy="6" r="4.500" fill="#124a24"/></g>`;
-const flyArt = `<g class="fly"><path d="M6 0C-3-17 13-19 11 0zM6 0C-3 17 13 19 11 0zM14 0c-1-14 13-13 5 0zM14 0c-1 14 13 13 5 0z" class="wing"/><path d="M-9 0H23" stroke="#ff7a4d" stroke-width="4.500" stroke-linecap="round"/><circle cx="25" cy="0" r="4.600" fill="#ff7a4d"/></g>`;
+<g class="eyes"><circle cx="-11" cy="-13" r="6" fill="#fff"/><circle cx="11" cy="-13" r="6" fill="#fff"/><circle cx="-10" cy="-13" r="3.2" fill="#10241a"/><circle cx="10" cy="-13" r="3.2" fill="#10241a"/></g><path class="smile" d="M-9 4q9 6 18 0" fill="none" stroke="#124a24" stroke-width="2.6" stroke-linecap="round"/><circle class="gasp" cx="0" cy="6" r="4.5" fill="#124a24"/></g>`;
+const flyArt = `<g class="fly"><path d="M6 0C-3-17 13-19 11 0zM6 0C-3 17 13 19 11 0zM14 0c-1-14 13-13 5 0zM14 0c-1 14 13 13 5 0z" class="wing"/><path d="M-9 0H23" stroke="#ff7a4d" stroke-width="4.5" stroke-linecap="round"/><circle cx="25" cy="0" r="4.6" fill="#ff7a4d"/></g>`;
 
 export default function (ctx) {
   const { stage } = ctx, g = ctx.canvas(() => fit());
@@ -274,7 +274,7 @@ export default function (ctx) {
       }
       rings = rings.filter(r => (r.t += dt * 1.1) < 1);
     } else { clock += dt; rings = []; }
-    if (shown != null && clock - shown > 2.600) { shown = null; point(); }
+    if (shown != null && clock - shown > 2.6) { shown = null; point(); }
     if (!over && !ctx.up && ctx.win.el.classList.contains('active')) { secs += dt; if ((beat += dt) > .25) { beat = 0; watch.textContent = time(secs); } }
     paint();
   });

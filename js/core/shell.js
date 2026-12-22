@@ -3,10 +3,11 @@
 import * as fs from './fs.js';
 import { get, set, ACCENTS } from './settings.js';
 import { WALLPAPERS } from './wallpaper.js';
-import { bytes } from './util.js';
+import { bytes, store } from './util.js';
 import { apps, launch, windows } from './wm.js';
 import { SITES, siteAt, address, urlOf, search } from '../sites/index.js';
 import { pageText } from '../sites/text.js';
+import { GAMES } from '../games/index.js';
 import { DUCK, FORTUNES, PINGS, unknown } from './chatter.js';
 
 const C = { red: '\x1b[31m', green: '\x1b[32m', yellow: '\x1b[33m', blue: '\x1b[34m', cyan: '\x1b[36m', dim: '\x1b[2m', off: '\x1b[0m' };
@@ -270,6 +271,19 @@ export const commands = {
     return `Throwing 4 stones at ${s.host}\n` + [1, 2, 3, 4].map(n => `stone ${n}: ${PINGS[s.id]?.[n - 1] || `${3 + (s.id.length * n * 7) % 19} ripples`}`).join('\n');
   }),
 
+  play: def('The Arcade', 'play [game]', 'Play a game, or list them all', ({ args, tty }) => {
+    if (!args[0]) return GAMES.map(g => tty ? C.green + g.name.toLowerCase().padEnd(11) + C.off + g.blurb : g.name.toLowerCase()).join('\n');
+    const g = GAMES.find(x => x.name.toLowerCase() === args.join(' ').toLowerCase());
+    if (!g) boom(`${args.join(' ')}: no such game. Type play to list them`);
+    launch(g.id);
+  }),
+  scores: def('The Arcade', 'scores', 'How you are doing at every game', ({ tty }) => {
+    const have = store.get('badges', {});
+    return GAMES.map(g => {
+      const n = g.badges.filter(b => have[g.id + '.' + b.id]).length, dots = '●'.repeat(n) + '○'.repeat(g.badges.length - n);
+      return (tty ? C.green : '') + g.name.toLowerCase().padEnd(11) + (tty ? C.yellow : '') + dots + (tty ? C.off : '') + '  ' + g.score(store.get('game.' + g.id, {}));
+    }).join('\n');
+  }),
   duck: def('No reason', 'duck <words>', 'A duck says it for you', ({ args, text }) => DUCK(args.join(' ') || text?.trim() || 'quack')),
   fortune: def('No reason', 'fortune', 'Some advice', () => FORTUNES[Math.floor(Math.random() * FORTUNES.length)]),
   roll: def('No reason', 'roll [2d6]', 'Roll dice', ({ args }) => {
@@ -348,10 +362,10 @@ export function complete(line, sh) {
     options = fs.isDir(d) ? fs.list(d).filter(i => i.name.toLowerCase().startsWith(tail.toLowerCase()) && (tail[0] === '.' || i.name[0] !== '.')).map(i => ({ name: i.name, end: i.node.dir ? '/' : ' ' })) : [];
   }
   // Addresses and apps can be finished too, where they make sense.
-  const verb = /([a-z]+)\s+$/.exec(before)?.[1], more = !head && word && ({ browse: 'sites', fetch: 'sites', ping: 'sites', open: 'both' })[verb];
+  const verb = /([a-z]+)\s+$/.exec(before)?.[1], more = !head && word && ({ browse: 'sites', fetch: 'sites', ping: 'sites', open: 'both', play: 'games' })[verb];
   if (more) {
-    const extra = [...SITES.map(s => s.host), ...(more === 'both' ? Object.values(apps).map(a => a.name.toLowerCase()) : [])].filter(n => n.startsWith(word.toLowerCase())).map(name => ({ name, end: ' ' }));
-    options = more === 'sites' ? extra : [...options, ...extra.filter(e => !options.some(o => o.name.toLowerCase() === e.name))];
+    const extra = (more === 'games' ? GAMES.map(g => g.name.toLowerCase()) : [...SITES.map(s => s.host), ...(more === 'both' ? Object.values(apps).map(a => a.name.toLowerCase()) : [])]).filter(n => n.startsWith(word.toLowerCase())).map(name => ({ name, end: ' ' }));
+    options = more !== 'both' ? extra : [...options, ...extra.filter(e => !options.some(o => o.name.toLowerCase() === e.name))];
   }
   if (!options.length) return { line, options: [] };
   let same = options[0].name;
