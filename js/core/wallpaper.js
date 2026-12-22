@@ -1,6 +1,7 @@
 // Wallpapers are painted with canvas, so they are sharp at any size and weigh nothing.
 import { get } from './settings.js';
 import { on } from './util.js';
+import { has } from '../casino/bank.js';
 
 const rng = seed => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 const fill = (c, w, h, ...stops) => {
@@ -166,6 +167,29 @@ export const WALLPAPERS = {
   }],
 };
 export const SOLIDS = ['#3b6ea5', '#51607a', '#2e6b5e', '#7a4a6d', '#9a6a3c', '#1d2026'];
+
+// Won at the Deep End, so it only joins the others once you have it.
+export const AFTER_HOURS = ['After Hours', (c, w, h) => {
+  sheets(c, w, h, { tilt: -.38, rim: .3, shade: .3, sky: ['#1a0b3d', '#0d0a2e', '#060618'], layers: [
+    { at: -.2, bend: .12, wave: 2.8, turn: 1.1, from: '#5a1590', to: '#1a0a48', deep: .16 },
+    { at: .06, bend: .13, wave: 2.5, turn: 2.9, from: '#0f4a8f', to: '#0a1240', deep: .16 },
+    { at: .3, bend: .1, wave: 3.2, turn: 4.4, from: '#a0156f', to: '#1c0838', deep: .14 }] });
+  c.lineCap = 'round';
+  const m = Math.sqrt(w * h);
+  [['#ff4fc3', -.2, .12, 2.8, 1.1], ['#38e8ff', .06, .13, 2.5, 2.9], ['#ffc24d', .3, .1, 3.2, 4.4]].forEach(([col, at, bend, wave, turn]) => {
+    const cos = Math.cos(-.38), sin = Math.sin(-.38);
+    for (const [wide, blur, a] of [[.007, .05, .5], [.0035, .02, 1], [.0014, 0, 1]]) {
+      c.strokeStyle = blur ? col : '#fff'; c.globalAlpha = a; c.lineWidth = Math.max(.6, wide * m); c.shadowColor = col; c.shadowBlur = blur * m;
+      c.beginPath();
+      for (let i = 0; i <= 160; i++) { const u = (i / 160 - .5) * 2.6, v = at * h / m + bend * (Math.sin(u * wave + turn) + .35 * Math.sin(u * wave * 1.9 + turn * 2.1)); c.lineTo(w / 2 + (u * cos - v * sin) * m, h / 2 + (u * sin + v * cos) * m); }
+      c.stroke();
+    }
+  });
+  c.globalAlpha = 1; c.shadowBlur = 0;
+}];
+const won = () => { if (has('neon')) WALLPAPERS.afterhours = AFTER_HOURS; };
+won();
+on('bank', won);
 
 // The wallpaper that goes with the light or dark appearance.
 export const matching = () => get('theme') === 'dark' ? 'undertow' : 'confluence';

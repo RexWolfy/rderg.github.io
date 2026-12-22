@@ -115,7 +115,7 @@ const PANES = {
     card('Keyboard', [['Search', 'Ctrl K'], ['Close the window', 'Alt W'], ['Minimise it', 'Alt M'], ['Show the desktop', 'Alt D'], ['Next window', 'Alt `'], ['Rename', 'F2'], ['Move between icons', 'Arrow keys']].map(([a, b]) => item(a, h('kbd', null, b))))]],
 
   storage: ['Storage', 'p-storage', pane => {
-    const parts = [['Documents', '#2f86f6', fs.HOME + '/Documents'], ['Desktop', '#2fbf6b', fs.DESKTOP], ['Trash', '#ff8a3d', fs.TRASH]].filter(p => fs.isDir(p[2])).map(([n, c, p]) => [n, c, fs.size(p)]);
+    const parts = [['Documents', '#2f86f6', fs.HOME + '/Documents'], ['Pictures', '#ff5c93', fs.HOME + '/Pictures'], ['Music', '#17b3c9', fs.HOME + '/Music'], ['Desktop', '#2fbf6b', fs.DESKTOP], ['Trash', '#ff8a3d', fs.TRASH]].filter(p => fs.isDir(p[2])).map(([n, c, p]) => [n, c, fs.size(p)]);
     parts.push(['Everything else', '#8d9bb0', fs.size('/Users') + fs.size('/tmp') - parts.reduce((a, p) => a + p[2], 0)], ['Wallpaper picture', '#a45cf0', (get('picture') || '').length]);
     const total = parts.reduce((a, p) => a + p[2], 0) || 1;
     const off = on('fs', () => pane.redraw());

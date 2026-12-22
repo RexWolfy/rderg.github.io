@@ -23,11 +23,16 @@ function open({ cwd } = {}) {
     probe.remove();
     return Math.max(20, Math.floor((screen.clientWidth - 24) / (w || 8)));
   };
-  let cls = '';
+  let cls = '', dots = null;
   function print(text) {
     const out = document.createDocumentFragment();
-    text.split(/\x1b\[(\d+)m/).forEach((bit, i) => {
-      if (i % 2) cls = STYLES[bit] || '';
+    text.split(/\x1b\[([\d;]+)m/).forEach((bit, i) => {
+      if (i % 2) {
+        // 38;2 and 48;2 are the top and bottom colours of a picture's dots.
+        const m = /^([34])8;2;(\d+;\d+;\d+)$/.exec(bit);
+        if (m) (dots ||= {})[m[1] === '3' ? 'top' : 'low'] = `rgb(${m[2].replace(/;/g, ',')})`;
+        else { cls = STYLES[bit] || ''; dots = null; }
+      } else if (dots && bit) out.append(h('span', { class: 'dots', style: { background: `linear-gradient(${dots.top} 50%, ${dots.low} 50%)` } }, bit));
       else if (bit) out.append(cls ? h('span', { class: cls }, bit) : bit);
     });
     log.append(out);

@@ -1,4 +1,5 @@
 // What is on the disk the first time the machine starts.
+import { SONGS } from '../ditty/songs.js';
 
 const README = `Hello, and welcome to rdergOS.
 
@@ -74,7 +75,7 @@ rderg
     },
   },
   Pictures: {},
-  Music: {},
+  Music: { 'Rain on the roof.tune': SONGS['Rain on the roof'] },
   '.Trash': {},
   '.profile': `# read when Terminal starts
 # try: theme dark

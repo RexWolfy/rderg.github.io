@@ -24,7 +24,7 @@ function open({ path = null, size } = {}) {
   if (already) { already.focus(); return already; }
   if (path && fs.kind(path) !== 'picture') path = null;
   const phone = isPhone(), kept = store.get('dabble', {});
-  let [W, H] = size || (phone ? [840, 900] : [1040, 680]);
+  let [W, H] = size || (phone && innerHeight > innerWidth ? [840, 900] : [1040, 680]);
   let paper = '#ffffff', base = sheet(W, H), b = base.getContext('2d', { willReadFrequently: true });
   const layer = sheet(W, H), inner = sheet(W, H), scratch = sheet(W, H), l = layer.getContext('2d'), q = scratch.getContext('2d');
   const view = h('canvas', { class: 'paper', width: W, height: H, role: 'img', 'aria-label': 'Your picture' }), v = view.getContext('2d');

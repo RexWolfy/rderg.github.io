@@ -4,6 +4,7 @@ import * as fs from './core/fs.js';
 import { startWallpaper } from './core/wallpaper.js';
 import { startDesktop } from './core/desktop.js';
 import { startDock } from './core/dock.js';
+import { startDuck } from './core/duck.js';
 import { startMenubar } from './core/menubar.js';
 import { watchIdle } from './core/saver.js';
 import { boot, startPower } from './core/power.js';
@@ -31,6 +32,7 @@ startMenubar(desktop);
 watchIdle();
 startPower();
 desktop.arrange();
+startDuck();
 
 addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === 'KeyK' && !document.querySelector('.dialog-shade, .boot, .off, .saver')) { e.preventDefault(); return toggleSearch(); }

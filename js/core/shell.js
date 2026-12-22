@@ -8,11 +8,16 @@ import { apps, launch, windows } from './wm.js';
 import { SITES, siteAt, address, urlOf, search } from '../sites/index.js';
 import { pageText } from '../sites/text.js';
 import { GAMES } from '../games/index.js';
+import { Player } from '../ditty/synth.js';
+import { read as readTune, SONGS } from '../ditty/songs.js';
+import { audio } from './sound.js';
+import { bank, count } from '../casino/bank.js';
 import { DUCK, FORTUNES, PINGS, unknown } from './chatter.js';
 
 const C = { red: '\x1b[31m', green: '\x1b[32m', yellow: '\x1b[33m', blue: '\x1b[34m', cyan: '\x1b[36m', dim: '\x1b[2m', off: '\x1b[0m' };
 const boom = m => { throw new fs.FsError(m); };
 const started = Date.now();
+let humming = null;
 
 // Splits a line into words and operators. Quoted words are never expanded.
 export function parse(line, sh) {
@@ -137,13 +142,14 @@ function flags(args, allowed) {
   return [f, rest];
 }
 const some = (a, what) => { if (!a.length) boom(`Tell me which ${what}`); return a; };
-const input = ({ args, text, sh }) => args.length ? args.map(a => fs.read(sh.path(a))).join('') : text ?? boom('Tell me which file');
+const words = (a, sh) => { const p = sh.path(a); if (fs.kind(p) === 'picture') boom(`${a}: That’s a picture. Try: look ${a}`); return fs.read(p); };
+const input = ({ args, text, sh }) => args.length ? args.map(a => words(a, sh)).join('') : text ?? boom('Tell me which file');
 const linesOf = t => { const l = t.split('\n'); if (l[l.length - 1] === '') l.pop(); return l; };
 const paint = (i, tty) => !tty ? i.name : i.node.dir ? C.blue + i.name + C.off : i.node.app ? C.green + i.name + C.off : i.name;
 const when = t => new Date(t).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 const dest = (from, to) => fs.isDir(to) ? fs.join(to, fs.base(from)) : to;
 
-function visible(s) { return s.replace(/\x1b\[\d+m/g, '').length; }
+function visible(s) { return s.replace(/\x1b\[[\d;]+m/g, '').length; }
 function columns(names, width) {
   const w = Math.max(...names.map(visible)) + 2, n = Math.max(1, Math.floor(width / w)), rows = Math.ceil(names.length / n);
   return Array.from({ length: rows }, (_, r) => names.filter((_, i) => i % rows === r).map(s => s + ' '.repeat(w - visible(s))).join('').trimEnd()).join('\n');
@@ -270,6 +276,38 @@ export const commands = {
     const s = siteAt(address(some(args, 'address')[0]).host) || boom(`${args[0]}: The stone was never heard to land`);
     return `Throwing 4 stones at ${s.host}\n` + [1, 2, 3, 4].map(n => `stone ${n}: ${PINGS[s.id]?.[n - 1] || `${3 + (s.id.length * n * 7) % 19} ripples`}`).join('\n');
   }),
+
+  look: def('Pictures and music', 'look <picture>', 'Show a picture, in rather large dots', async ({ args, sh, tty }) => {
+    const name = some(args, 'picture').join(' '), p = sh.path(name);
+    if (fs.kind(p) !== 'picture') boom(`${name}: ${fs.exists(p) ? 'Not a picture' : 'No such file'}`);
+    const img = new Image();
+    img.src = fs.read(p);
+    await img.decode().catch(() => boom(`${name}: I can’t make this out`));
+    const w = Math.min(tty ? sh.io.columns() : 72, 72, img.width), H = Math.max(1, Math.round(w * img.height / img.width / (tty ? 1 : 2.1))), c = document.createElement('canvas');
+    c.width = w; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, H); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, w, H);
+    const d = g.getImageData(0, 0, w, H).data, at = (x, y) => { const i = (Math.min(y, H - 1) * w + x) * 4; return [d[i], d[i + 1], d[i + 2]].map(n => n & 0xf8).join(';'); };
+    const out = [];
+    if (!tty) for (let y = 0; y < H; y++) out.push(Array.from({ length: w }, (_, x) => { const [r, gg, b] = at(x, y).split(';'); return ' .:-=+*#%@'[9 - Math.min(9, Math.floor((r * .3 + gg * .59 + b * .11) / 25))]; }).join('').trimEnd());
+    else for (let y = 0; y < H; y += 2) { let line = '', was = ''; for (let x = 0; x < w; x++) { const now = `\x1b[38;2;${at(x, y)}m\x1b[48;2;${at(x, y + 1)}m`; line += (now === was ? '' : now) + '▀'; was = now; } out.push(line + C.off); }
+    return out.join('\n');
+  }),
+  hum: def('Pictures and music', 'hum <tune>, or hum stop', 'Play a tune from Ditty', ({ args, sh }) => {
+    const name = args.join(' ');
+    humming?.stop();
+    if (name === 'stop') { const was = humming; humming = null; return was ? '' : 'I wasn’t humming'; }
+    const own = Object.keys(SONGS).find(n => n.toLowerCase() === name.toLowerCase()), p = name && sh.path(name);
+    if (!name) return ['I know these, and any .tune file:', ...Object.keys(SONGS).map(n => '  ' + n)].join('\n');
+    if (!own && fs.kind(p) !== 'tune') boom(`${name}: ${fs.exists(p) ? 'Not a tune' : 'I don’t know that one'}`);
+    if (get('mute') || get('volume') <= 0) boom('The sound is off, and I don’t like to hum alone');
+    const song = readTune(own ? SONGS[own] : fs.read(p)), a = audio();
+    if (!a) boom('This browser has no voice');
+    humming = Object.assign(new Player(a), { once: true, onend: () => { humming = null; } });
+    humming.start(song, () => song.order.map((b, i) => [i, b]));
+    return 'Hmm hmm hmm. Type “hum stop” if it’s too much.';
+  }),
+  pebbles: def('The Arcade', 'pebbles', 'How many pebbles you have', () => { const n = bank().pebbles; return n === 1 ? '1 pebble' : count(n) + ' pebbles'; }),
 
   play: def('The Arcade', 'play [game]', 'Play a game, or list them all', ({ args, tty }) => {
     if (!args[0]) return GAMES.map(g => tty ? C.green + g.name.toLowerCase().padEnd(11) + C.off + g.blurb : g.name.toLowerCase()).join('\n');
