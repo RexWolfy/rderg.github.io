@@ -1,7 +1,7 @@
 import { store, emit } from './util.js';
 
 export const DEFAULTS = {
-  theme: 'aqua', accent: 'blue',
+  theme: 'light', accent: 'blue',
   wallpaper: 'auto', picture: null, pictureFit: 'fill',
   dockPos: 'bottom', dockSize: 52, dockZoom: 1.6, dockHide: false, dockEffect: 'funnel',
   saver: 'bubbles', saverWait: 5,
@@ -15,6 +15,8 @@ export const DEFAULTS = {
 };
 
 const values = { ...DEFAULTS, ...store.get('settings', {}) };
+// Early versions had other looks. Anything unknown becomes the light one.
+if (values.theme !== 'dark') values.theme = 'light';
 
 export const get = key => values[key];
 export function set(key, value) {
@@ -26,8 +28,8 @@ export function set(key, value) {
 }
 
 export const ACCENTS = {
-  blue: ['Blue', '#2f7de1'], graphite: ['Graphite', '#6d7a8a'], teal: ['Teal', '#0f9a97'],
-  green: ['Green', '#3f9c35'], tangerine: ['Tangerine', '#e8791c'], berry: ['Berry', '#c9356f'], grape: ['Grape', '#7a52c7'],
+  blue: ['Blue', '#1a6fe8'], graphite: ['Graphite', '#66748a'], teal: ['Teal', '#0b8784'],
+  green: ['Green', '#2c8c3c'], tangerine: ['Tangerine', '#cc5a10'], berry: ['Berry', '#d02f6d'], grape: ['Grape', '#7a52d8'],
 };
 
 const media = matchMedia('(prefers-reduced-motion: reduce)');
@@ -41,7 +43,7 @@ const arrow = (fill, line, s) => {
 
 export function apply() {
   const d = document.documentElement;
-  d.dataset.look = values.theme;
+  d.dataset.look = values.theme === 'dark' ? 'dark' : 'light';
   d.dataset.dock = values.dockPos;
   d.toggleAttribute('data-calm', calm());
   d.toggleAttribute('data-solid', values.solid);

@@ -1,7 +1,7 @@
 // The window manager.
 import { h, clamp, emit, on, isPhone, store } from './util.js';
 import { get, calm } from './settings.js';
-import { icon } from './icons.js';
+import { glyph } from './icons.js';
 import { play } from './sound.js';
 import { popup } from './ui.js';
 
@@ -40,30 +40,51 @@ export function launch(id, args = {}) {
   return app.open(args);
 }
 
+// A filled window takes up the work area, with a little air around it.
+const filled = a => ({ x: a.x + 8, y: a.y + 4, w: a.w - 16, h: a.h - 10 });
+// Where a window goes when it fills the screen ('max') or one half of it ('left', 'right').
+function snapRect(win, id) {
+  const r = filled(workArea());
+  if (id === 'max') return r;
+  const w = Math.min(r.w, Math.max(win.minW, (r.w - 8) / 2));
+  return { ...r, w, x: id === 'left' ? r.x : r.x + r.w - w };
+}
+// Which of those the pointer is asking for while it drags a window, if any.
+function snapAt(x, y) {
+  if (x < 14) return 'left';
+  if (x > innerWidth - 14) return 'right';
+  return y < document.getElementById('menubar').offsetHeight - 6 ? 'max' : null;
+}
+
 let count = 0;
-export function openWindow({ app, title, width = 520, height = 380, minW = 260, minH = 160, x, y, body, menus, args, resizable = true, ico }) {
+// The title bar floats over the body. `lead` and `tail` are controls that go in it, before and after the title.
+// With `side`, the body starts with a floating sidebar and the title sits to the right of it.
+export function openWindow({ app, title, width = 520, height = 380, minW = 260, minH = 160, x, y, body, menus, args, resizable = true, lead, tail, side = false }) {
   const a = workArea();
   const n = count++ % 8;
   const rect = { w: Math.min(width, a.w - 12), h: Math.min(height, a.h - 12) };
   rect.x = x ?? a.x + clamp((a.w - rect.w) / 2 - 90 + n * 26, 6, Math.max(6, a.w - rect.w - 6));
   rect.y = y ?? a.y + clamp((a.h - rect.h) / 2 - 80 + n * 24, 6, Math.max(6, a.h - rect.h - 6));
 
-  const name = h('span', { class: 'title-text' }, title);
-  const light = (cls, label, sign, fn) => h('button', { class: 'light ' + cls, 'aria-label': label, title: label, onclick: fn }, h('i', null, sign));
-  const lights = h('div', { class: 'lights' }, light('close', 'Close', '×', () => win.close()), light('min', 'Minimise', '−', () => win.minimize()),
-    light('zoom', 'Zoom', '+', () => win.zoom()));
+  const name = h('span', { class: 'title-text' }, title), sub = h('small', { class: 'title-sub' });
+  const light = (cls, label, fn) => h('button', { class: 'light ' + cls, 'aria-label': label, title: label, onclick: fn }, glyph(cls, 12));
+  const lights = h('div', { class: 'lights' }, light('close', 'Close', () => win.close()), light('min', 'Minimise', () => win.minimize()), light('zoom', 'Zoom', () => win.zoom()));
   const bar = h('div', { class: 'titlebar' }, lights,
-    h('button', { class: 'home-btn', onclick: () => goHome() }, 'Home'),
-    h('div', { class: 'title' }, icon(ico || apps[app].icon, 'title-ico'), name),
-    h('button', { class: 'more-btn', 'aria-label': 'Menu', onclick: () => phoneMenu(win) }, '•••'));
-  const el = h('section', { class: 'win opening', role: 'dialog', 'aria-label': title, tabIndex: -1, data: { app } }, bar, h('div', { class: 'win-body' }, body));
+    h('button', { class: 'home-btn cap', onclick: () => goHome() }, 'Home'),
+    lead && h('div', { class: 'lead' }, lead),
+    h('div', { class: 'title' }, name, sub),
+    tail && h('div', { class: 'tail' }, tail),
+    h('button', { class: 'more-btn cap', 'aria-label': 'Menu', onclick: () => phoneMenu(win) }, glyph('more', 20)));
+  const el = h('section', { class: 'win opening' + (side ? ' with-side' : ''), role: 'dialog', 'aria-label': title, tabIndex: -1, data: { app } }, bar, h('div', { class: 'win-body' }, body));
   if (resizable) for (const d of ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']) el.append(h('div', { class: 'grip ' + d, data: { dir: d } }));
   else lights.lastChild.disabled = true;
 
   const win = {
-    app, el, bar, args, rect, menus, title, minimized: false, zoomed: null,
+    app, el, bar, args, rect, menus, title, minW, resizable, minimized: false,
+    snap: null, free: null, // `free` is the place a snapped window goes back to
     setTitle(t) { win.title = t; name.textContent = t; el.setAttribute('aria-label', t); emit('windows'); },
-    setIcon(i) { bar.querySelector('.title-ico').replaceWith(icon(i, 'title-ico')); win.ico = i; },
+    setSub(t) { sub.textContent = t; },
+    setIcon(i) { win.ico = i; },
     setDirty(d) { win.dirty = d; lights.firstChild.classList.toggle('dirty', d); },
     place() { for (const [k, v] of [['left', rect.x], ['top', rect.y], ['width', rect.w], ['height', rect.h]]) el.style[k] = Math.round(v) + 'px'; },
     focus() {
@@ -106,12 +127,17 @@ export function openWindow({ app, title, width = 520, height = 380, minW = 260, 
       fly(win, true, from);
     },
     zoom() {
+      win.snapTo(win.snap === 'max' ? null : 'max');
+    },
+    // Snapping to the same place twice puts the window back.
+    snapTo(id, free = win.free || { ...rect }) {
       if (!resizable || isPhone()) return;
-      const a = workArea();
+      if (id === win.snap) id = null;
       el.classList.add('gliding');
       setTimeout(() => el.classList.remove('gliding'), 260);
-      if (win.zoomed) { Object.assign(rect, win.zoomed); win.zoomed = null; }
-      else { win.zoomed = { ...rect }; Object.assign(rect, { x: a.x + 4, y: a.y + 2, w: a.w - 8, h: a.h - 6 }); }
+      Object.assign(rect, id ? snapRect(win, id) : free);
+      win.snap = id;
+      win.free = id ? free : null;
       win.place();
       emit('windows');
     },
@@ -119,6 +145,8 @@ export function openWindow({ app, title, width = 520, height = 380, minW = 260, 
 
   drag(win, minW, minH);
   el.addEventListener('pointerdown', () => { if (!el.classList.contains('active')) win.focus(); }, true);
+  // The title bar only needs a backing once something has slid under it.
+  el.addEventListener('scroll', e => { if (!e.target.matches('.side-scroll')) el.classList.toggle('scrolled', e.target.scrollTop > 3); }, true);
   bar.addEventListener('dblclick', e => { if (!e.target.closest('button')) win.minimize(); });
   document.getElementById('windows').append(el);
   win.place();
@@ -137,16 +165,35 @@ function drag(win, minW, minH) {
     const s = { ...rect }, x0 = e.clientX, y0 = e.clientY, a = workArea();
     const hold = e.target;
     hold.setPointerCapture(e.pointerId);
-    let moved = false;
+    let moved = false, wish = null;
+    const before = win.free || { ...rect };
+    const preview = h('div', { class: 'snap-preview' });
     const move = ev => {
       const dx = ev.clientX - x0, dy = ev.clientY - y0;
-      if (!moved && Math.hypot(dx, dy) < 3) return;
-      moved = true;
-      el.classList.add('dragging');
-      win.zoomed = null;
+      if (!moved) {
+        if (Math.hypot(dx, dy) < 3) return;
+        moved = true;
+        el.classList.add('dragging');
+        // Pulling a snapped window away gives it its old size back, still under the pointer.
+        if (win.snap && !dir) {
+          s.x = x0 - (x0 - s.x) / s.w * win.free.w;
+          Object.assign(rect, { w: win.free.w, h: win.free.h });
+        }
+        win.snap = win.free = null;
+      }
       if (!dir) {
         rect.x = clamp(s.x + dx, 70 - rect.w, innerWidth - 70);
         rect.y = clamp(s.y + dy, a.y, innerHeight - 30);
+        const next = win.resizable ? snapAt(ev.clientX, ev.clientY) : null;
+        if (next !== wish) {
+          wish = next;
+          preview.remove();
+          if (wish) {
+            const r = snapRect(win, wish);
+            Object.assign(preview.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px', zIndex: el.style.zIndex - 1 });
+            el.parentNode.append(preview);
+          }
+        }
       } else {
         if (dir.includes('e')) rect.w = clamp(s.w + dx, minW, innerWidth - s.x);
         if (dir.includes('s')) rect.h = clamp(s.h + dy, minH, innerHeight - s.y);
@@ -155,12 +202,14 @@ function drag(win, minW, minH) {
       }
       win.place();
     };
-    const up = () => {
+    const up = ev => {
       hold.removeEventListener('pointermove', move);
       hold.removeEventListener('pointerup', up);
       hold.removeEventListener('pointercancel', up);
       el.classList.remove('dragging');
-      if (moved) emit('windows');
+      preview.remove();
+      if (wish && ev.type === 'pointerup') win.snapTo(wish, before);
+      else if (moved) emit('windows');
     };
     hold.addEventListener('pointermove', move);
     hold.addEventListener('pointerup', up);
@@ -233,7 +282,7 @@ export function tidy() {
   if (isPhone()) return;
   const a = workArea();
   for (const w of windows) {
-    if (w.zoomed) Object.assign(w.rect, { x: a.x + 4, y: a.y + 2, w: a.w - 8, h: a.h - 6 });
+    if (w.snap) Object.assign(w.rect, snapRect(w, w.snap));
     else {
       w.rect.w = Math.min(w.rect.w, a.w);
       w.rect.h = Math.min(w.rect.h, a.h);
@@ -247,7 +296,7 @@ addEventListener('resize', tidy);
 
 // Remember what was open.
 export function saveSession() {
-  store.set('session', windows.map(w => ({ app: w.app, args: w.args || {}, rect: w.rect, min: w.minimized })));
+  store.set('session', windows.map(w => ({ app: w.app, args: w.args || {}, rect: w.rect, snap: w.snap, free: w.free, min: w.minimized })));
 }
 export function restoreSession() {
   const list = store.get('session', []);
@@ -256,7 +305,7 @@ export function restoreSession() {
     if (!apps[s.app]) continue;
     const w = apps[s.app].open(s.args || {});
     if (!w) continue;
-    if (s.rect) { Object.assign(w.rect, s.rect); w.place(); }
+    if (s.rect) { Object.assign(w.rect, s.rect); if (s.snap && s.free) { w.snap = s.snap; w.free = s.free; } w.place(); }
     if (s.min && !isPhone()) { w.minimized = true; w.el.classList.add('minimized'); }
   }
   tidy();

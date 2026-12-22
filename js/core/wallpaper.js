@@ -41,7 +41,62 @@ function ribbon(c, w, h, y0, y1, bend, thick, top, bottom) {
   c.fill();
 }
 
+// Overlapping sheets of coloured glass, shaded pixel by pixel so the light follows each curve.
+// A sheet is { at, bend, wave, turn, from, to, deep }: where its edge sits, how it bends, and its two colours.
+function sheets(c, w, h, { tilt, sky, layers, rim, shade }) {
+  const cut = Math.min(1, 1500 / Math.max(w, h)) * (w < 300 ? 2 : 1);
+  const W = Math.round(w * cut), H = Math.round(h * cut), m = Math.sqrt(W * H);
+  const off = document.createElement('canvas');
+  off.width = W; off.height = H;
+  const o = off.getContext('2d'), img = o.createImageData(W, H), px = img.data;
+  const cos = Math.cos(tilt), sin = Math.sin(tilt), tall = H / m;
+  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const [skyA, skyB, skyC] = sky.map(rgb), N = 1400, span = 3;
+  const list = layers.map(l => {
+    const edge = new Float32Array(N), sheen = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      const u = (i / N - .5) * span;
+      edge[i] = l.at * tall + l.bend * (Math.sin(u * l.wave + l.turn) + .35 * Math.sin(u * l.wave * 1.9 + l.turn * 2.1));
+      sheen[i] = .5 + .5 * Math.sin(u * l.wave * 1.4 + l.turn * 3);
+    }
+    return { edge, sheen, from: rgb(l.from), to: rgb(l.to), deep: l.deep };
+  });
+  for (let y = 0, k = 0; y < H; y++) for (let x = 0; x < W; x++, k += 4) {
+    const X = (x - W / 2) / m, Y = (y - H / 2) / m, u = X * cos + Y * sin, v = Y * cos - X * sin;
+    const s = clamp01(v / tall + .5), a = s < .5 ? skyA : skyB, b = s < .5 ? skyB : skyC, f = (s % .5) * 2;
+    let r = a[0] + (b[0] - a[0]) * f, g = a[1] + (b[1] - a[1]) * f, q = a[2] + (b[2] - a[2]) * f;
+    const at = Math.min(N - 2, Math.max(0, (u / span + .5) * N)), i = at | 0, between = at - i;
+    for (const l of list) {
+      const d = v - l.edge[i] - (l.edge[i + 1] - l.edge[i]) * between;
+      // Each sheet drops a shadow on the one behind it. Blue survives best, so shadows stay colourful.
+      if (d < 0) { if (d > -.3) { const dark = shade * Math.exp(d * 14); r *= 1 - dark; g *= 1 - dark * .85; q *= 1 - dark * .3; } continue; }
+      const t = 1 - Math.exp(-d / l.deep), light = rim * (Math.exp(-d * 260) * .8 + Math.exp(-d * 22) * .45 * l.sheen[i]), on = Math.min(1, d * m * .8);
+      r += (l.from[0] + (l.to[0] - l.from[0]) * t + light * 255 - r) * on;
+      g += (l.from[1] + (l.to[1] - l.from[1]) * t + light * 255 - g) * on;
+      q += (l.from[2] + (l.to[2] - l.from[2]) * t + light * 255 - q) * on;
+    }
+    const grain = ((x * 7 + y * 13 + (x * y) % 11) % 17) / 17 - .5; // hides banding
+    px[k] = r + grain; px[k + 1] = g + grain; px[k + 2] = q + grain; px[k + 3] = 255;
+  }
+  o.putImageData(img, 0, 0);
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(off, 0, 0, w, h);
+}
+const clamp01 = n => Math.max(0, Math.min(1, n));
+
 export const WALLPAPERS = {
+  confluence: ['Confluence', (c, w, h) => sheets(c, w, h, { tilt: -.5, rim: .5, shade: .26, sky: ['#7fd4ff', '#3f9ef2', '#2a6be0'], layers: [
+    { at: -.34, bend: .1, wave: 3.1, turn: .4, from: '#8be4f5', to: '#1c8ae8', deep: .3 },
+    { at: -.12, bend: .13, wave: 2.7, turn: 2.2, from: '#4f8dff', to: '#3a2fc4', deep: .26 },
+    { at: .08, bend: .1, wave: 3.4, turn: 4.2, from: '#b06bff', to: '#5a2fd0', deep: .22 },
+    { at: .2, bend: .12, wave: 2.5, turn: 5.4, from: '#ff8f8a', to: '#d63b8f', deep: .24 },
+    { at: .42, bend: .09, wave: 3, turn: 1.1, from: '#ffc27a', to: '#ff6a55', deep: .3 }] })],
+  undertow: ['Undertow', (c, w, h) => sheets(c, w, h, { tilt: -.5, rim: .34, shade: .5, sky: ['#0a1030', '#0d1a4a', '#0b1238'], layers: [
+    { at: -.34, bend: .1, wave: 3.1, turn: .4, from: '#1b57a8', to: '#0a1c4e', deep: .2 },
+    { at: -.12, bend: .13, wave: 2.7, turn: 2.2, from: '#2c49c8', to: '#120f4a', deep: .17 },
+    { at: .08, bend: .1, wave: 3.4, turn: 4.2, from: '#6a35c9', to: '#1c0f4e', deep: .15 },
+    { at: .2, bend: .12, wave: 2.5, turn: 5.4, from: '#b8347f', to: '#2a0f45', deep: .15 },
+    { at: .42, bend: .09, wave: 3, turn: 1.1, from: '#d85a4c', to: '#4a1240', deep: .2 }] })],
   lagoon: ['Lagoon', (c, w, h) => {
     fill(c, w, h, '#0b3f94', '#2a78cf', '#7fbcf0');
     glow(c, w, h, .72, .3, .6, 'rgba(170,225,255,0.55)');
@@ -57,10 +112,10 @@ export const WALLPAPERS = {
     glow(c, w, h, .3, .75, .45, 'rgba(230,90,190,0.45)');
     glow(c, w, h, .72, .35, .45, 'rgba(90,140,255,0.4)');
     for (let i = 0; i < 90; i++) {
-      const t = i / 90, x = t * w * 1.1 - w * .05, top = h * (.2 + .14 * Math.sin(t * 7) + .05 * Math.sin(t * 19)), len = h * (.32 + r() * .22);
+      const t = i / 90, x = t * w * 1.1 - w * .05, top = h * (.2 + .14 * Math.sin(t * 7) + .05 * Math.sin(t * 19)), len = h * (.42 + .1 * Math.sin(t * 13));
       const g = c.createLinearGradient(0, top, 0, top + len);
       const hue = 175 + t * 130;
-      g.addColorStop(0, `hsla(${hue},90%,78%,0)`); g.addColorStop(.3, `hsla(${hue},90%,75%,${.09 + r() * .12})`); g.addColorStop(1, `hsla(${hue},90%,60%,0)`);
+      g.addColorStop(0, `hsla(${hue},90%,78%,0)`); g.addColorStop(.3, `hsla(${hue},90%,75%,${.13 + .06 * Math.sin(t * 23) * Math.sin(t * 9)})`); g.addColorStop(1, `hsla(${hue},90%,60%,0)`);
       c.fillStyle = g;
       c.fillRect(x, top, w / 38, len);
     }
@@ -102,19 +157,21 @@ export const WALLPAPERS = {
   ripple: ['Ripple', (c, w, h) => {
     fill(c, w, h, '#8f9daa', '#4d5a67');
     const m = Math.max(w, h);
-    for (const [x, y, n] of [[.36, .6, 16], [.76, .28, 9]]) for (let i = 1; i <= n; i++) {
-      c.lineWidth = m * .009 * (1 - i / (n + 2));
-      for (const [d, s] of [[0, `rgba(255,255,255,${.4 * (1 - i / (n + 1))})`], [m * .005, `rgba(20,30,40,${.3 * (1 - i / (n + 1))})`]]) {
-        c.strokeStyle = s; c.beginPath(); c.ellipse(x * w, y * h + d, i * m * .032, i * m * .015, 0, 0, 7); c.stroke();
+    for (const [x, y, n] of [[.36, .6, 6], [.76, .28, 3]]) for (let i = 1; i <= n; i++) {
+      c.lineWidth = m * .02 * (1 - i / (n + 2));
+      for (const [d, s] of [[0, `rgba(255,255,255,${.4 * (1 - i / (n + 1))})`], [m * .011, `rgba(20,30,40,${.3 * (1 - i / (n + 1))})`]]) {
+        c.strokeStyle = s; c.beginPath(); c.ellipse(x * w, y * h + d, i * m * .085, i * m * .04, 0, 0, 7); c.stroke();
       }
     }
   }],
 };
 export const SOLIDS = ['#3b6ea5', '#51607a', '#2e6b5e', '#7a4a6d', '#9a6a3c', '#1d2026'];
 
+// The wallpaper that goes with the light or dark appearance.
+export const matching = () => get('theme') === 'dark' ? 'undertow' : 'confluence';
 export function current() {
   const w = get('wallpaper');
-  return w === 'auto' ? (get('theme') === 'frost' ? 'aurora' : 'lagoon') : w;
+  return WALLPAPERS[w] || w === 'picture' || w.startsWith('#') ? w : matching();
 }
 export function paint(canvas, id, w, h, dpr = 1) {
   canvas.width = Math.round(w * dpr);
@@ -122,7 +179,21 @@ export function paint(canvas, id, w, h, dpr = 1) {
   const c = canvas.getContext('2d');
   c.scale(dpr, dpr);
   if (id.startsWith('#')) { c.fillStyle = id; c.fillRect(0, 0, w, h); }
-  else (WALLPAPERS[id] || WALLPAPERS.lagoon)[1](c, w, h);
+  else (WALLPAPERS[id] || WALLPAPERS.confluence)[1](c, w, h);
+}
+
+// The menu bar has no background of its own, so each end of it uses dark or white text to suit the picture behind.
+function matchBar(source, w, h) {
+  const c = document.createElement('canvas').getContext('2d');
+  c.canvas.width = 40; c.canvas.height = 1;
+  c.drawImage(source, 0, 0, w, h * .045, 0, 0, 40, 1);
+  const d = c.getImageData(0, 0, 40, 1).data;
+  const pale = (from, to) => {
+    let sum = 0;
+    for (let i = from * 4; i < to * 4; i += 4) sum += d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11;
+    return sum / (to - from) > 160;
+  };
+  document.documentElement.dataset.pale = [pale(0, 14) && 'left', pale(32, 40) && 'right'].filter(Boolean).join(' ');
 }
 
 export function startWallpaper() {
@@ -139,6 +210,9 @@ export function startWallpaper() {
       const fit = get('pictureFit');
       document.body.style.backgroundSize = { fill: 'cover', fit: 'contain', center: 'auto', tile: 'auto' }[fit];
       document.body.style.backgroundRepeat = fit === 'tile' ? 'repeat' : 'no-repeat';
+      const img = new Image();
+      img.onload = () => matchBar(img, img.naturalWidth, img.naturalHeight);
+      img.src = pic;
       return;
     }
     canvas.style.visibility = '';
@@ -146,7 +220,8 @@ export function startWallpaper() {
     const key = [id, w, h].join();
     if (key === last) return;
     last = key;
-    paint(canvas, id === 'picture' ? 'lagoon' : id, w, h, Math.min(devicePixelRatio || 1, 2));
+    paint(canvas, id === 'picture' ? matching() : id, w, h, Math.min(devicePixelRatio || 1, 2));
+    matchBar(canvas, canvas.width, canvas.height);
   };
   draw();
   on('setting', k => { if (['wallpaper', 'theme', 'picture', 'pictureFit'].includes(k)) draw(); });

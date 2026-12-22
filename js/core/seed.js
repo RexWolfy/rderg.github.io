@@ -7,7 +7,9 @@ This machine is yours to poke at. Nothing here can break your real computer, and
 A few places to start:
 
   - Right-click the desktop (or hold your finger on it) for a menu.
-  - Settings has a second look called Frost, seven wallpapers, and a Dock that will sit on any side of the screen.
+  - Settings has a dark side, nine wallpapers, and a Dock that will sit on any side of the screen.
+  - Drag a window to the left or right edge and it fills that half. Drag it to the top and it fills the screen.
+  - The magnifying glass at the top finds apps, settings and files.
   - Files you make in Scribble show up in Terminal, and the other way round.
   - Threw the wrong thing away? Open the Trash and put it back.
 
@@ -18,19 +20,19 @@ rderg
 
 const HISTORY = `rdergOS, a short history
 
-I started this in January 2001 because my computer was slow and I thought I could do better. I couldn't, but by then I had a mouse pointer moving on the screen and there was no way I was stopping.
+I started this in January because every update made my computer slower and I thought I could do better. I couldn't, but by then I had a mouse pointer moving on the screen and there was no way I was stopping.
 
 Every version is named after water, and each one had to be bigger than the last.
 
-  0.1  Drip      March 2001. A pointer and one window.
+  0.1  Drip      March 2026. A pointer and one window.
                  You could not close the window.
-  0.3  Puddle    May 2001. You could close the window.
-  0.6  Pond      August 2001. Files, folders, and the Dock.
-  1.0  Lagoon    November 2001. The one you are using.
+  0.3  Puddle    May 2026. You could close the window.
+  0.6  Pond      August 2026. Files, folders, and the Dock.
+  1.0  Lagoon    November 2026. The one you are using.
 
-Eleven people have a copy. I posted the discs myself.
+Eleven people use it. I know that because I set it up for all of them, and they ring me when it breaks.
 
-Frost was meant to be the look for the version after this. It is finished enough that I left it in Settings.
+The glass was supposed to be one evening's work. It took all of October.
 `;
 
 export const homeSeed = () => ({
@@ -39,14 +41,16 @@ export const homeSeed = () => ({
     'A short history.txt': HISTORY,
     'Shopping.txt': `milk
 bread
-blank CDs (50)
+coffee
 the good pens
-a longer phone cable
-more blank CDs
+a longer charging cable
+more coffee
 `,
     'Things to fix.txt': `[x] windows can't be closed
 [x] Trash deletes things instantly, no warning, sorry Tobias
 [x] clock runs backwards on Sundays
+[x] make the windows see-through
+[ ] windows now too see-through, says Tobias
 [ ] fan is loud
 [ ] fan is still loud
 [ ] ask someone what a semaphore is
@@ -55,7 +59,7 @@ more blank CDs
     Letters: {
       'To Tobias.txt': `Hi Tobias,
 
-Disc is in the envelope. Hold the C key when it starts up.
+The USB stick is in the envelope. Put it in before you switch the computer on, not after.
 
 I fixed the Trash. It asks first now, and it keeps things until you empty it. I really am sorry about your essay.
 
@@ -69,7 +73,7 @@ rderg
   Music: {},
   '.Trash': {},
   '.profile': `# read when Terminal starts
-# try: theme frost
+# try: theme dark
 `,
 });
 
@@ -80,7 +84,7 @@ export const systemSeed = () => ({
     'Terminal.app': app('terminal'), 'Settings.app': app('settings'),
   },
   System: {
-    'version.txt': 'rdergOS 1.0 (Lagoon)\nbuilt 23 November 2001\n',
+    'version.txt': 'rdergOS 1.0 (Lagoon)\nbuilt 23 November 2026\n',
     'Please do not touch.txt': 'This folder keeps the machine running. It is read-only because I know what people are like.\n',
   },
 });

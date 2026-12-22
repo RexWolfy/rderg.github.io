@@ -1,6 +1,6 @@
 // Popup menus, dialogs and the form controls that apps share.
 import { h, isPhone, clamp } from './util.js';
-import { icon } from './icons.js';
+import { icon, glyph } from './icons.js';
 import { play, alertSound } from './sound.js';
 
 const layer = () => document.getElementById('layer');
@@ -20,7 +20,7 @@ export function popup(items, x, y, { title, onclose } = {}) {
       class: 'menu-item', role: it.checked == null ? 'menuitem' : 'menuitemcheckbox', disabled: !!it.disabled,
       'aria-checked': it.checked == null ? null : String(!!it.checked),
       onclick: () => { close(); play('click'); it.action?.(); },
-    }, h('span', { class: 'tick' }, it.checked ? '✓' : ''), h('span', { class: 'lbl' }, it.label), it.key && h('span', { class: 'key' }, it.key));
+    }, h('span', { class: 'tick' }, it.checked && glyph('tick', 13)), h('span', { class: 'lbl' }, it.label), it.key && h('span', { class: 'key' }, it.key));
   });
   const menu = h('div', { class: 'menu' + (phone ? ' sheet' : ''), role: 'menu' }, title && h('div', { class: 'menu-title' }, title), rows,
     phone && h('button', { class: 'menu-item cancel', onclick: () => close() }, h('span', { class: 'lbl' }, 'Cancel')));
@@ -97,24 +97,30 @@ export const complain = err => dialog({ title: 'That didn’t work', text: err.m
 export const confirmBox = (title, text, yes, art) => dialog({ title, text, art, buttons: [{ label: 'Cancel', value: false }, { label: yes, value: true }] });
 
 export const button = (label, action, props = {}) => h('button', { ...props, class: 'btn ' + (props.class || ''), onclick: action }, label);
+// One line of a settings card: words on the left, a control on the right.
+export const item = (label, control, hint) => h('div', { class: 'item' }, h('span', { class: 'item-label' }, label, hint && h('small', null, hint)), control);
 export function check(label, value, change) {
-  return h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: value, onchange: e => { play('click'); change(e.target.checked); } }), h('span', null, label));
+  return h('label', { class: 'item' }, h('span', { class: 'item-label' }, label),
+    h('input', { type: 'checkbox', role: 'switch', class: 'switch', checked: value, onchange: e => { play('click'); change(e.target.checked); } }));
 }
 export function slider(label, value, min, max, step, change, ends) {
   const el = h('input', { type: 'range', min: String(min), max: String(max), step: String(step), 'aria-label': label, oninput: e => { paintIt(); change(+e.target.value); } });
   el.value = value;
-  const paintIt = () => el.style.setProperty('--fill', (el.value - min) / (max - min) * 100 + '%');
+  const paintIt = () => el.style.setProperty('--fill', (el.value - min) / (max - min));
   paintIt();
-  return h('div', { class: 'slide' }, el, ends && h('div', { class: 'ends' }, h('span', null, ends[0]), h('span', null, ends[1])));
+  return h('div', { class: 'slide' }, ends && h('span', null, ends[0]), el, ends && h('span', null, ends[1]));
 }
 export function select(label, value, options, change) {
   const el = h('select', { class: 'select', 'aria-label': label, onchange: e => change(e.target.value) }, options.map(([v, t]) => h('option', { value: String(v) }, t)));
   el.value = String(value);
-  return h('span', { class: 'select-wrap' }, el);
+  return h('span', { class: 'select-wrap' }, el, glyph('updown', 13));
 }
 let groups = 0;
-export function radios(label, value, options, change) {
+const choices = (label, value, options, change, cls, row) => {
   const name = 'r' + ++groups;
-  return h('div', { class: 'radios', role: 'radiogroup', 'aria-label': label }, options.map(([v, t]) =>
-    h('label', { class: 'check' }, h('input', { type: 'radio', name, checked: v === value, onchange: () => { play('click'); change(v); } }), h('span', null, t))));
-}
+  return h('div', { class: cls, role: 'radiogroup', 'aria-label': label }, options.map(([v, t]) =>
+    h('label', { class: row }, h('input', { type: 'radio', name, checked: v === value, onchange: () => { play('click'); change(v); } }), h('span', null, t))));
+};
+// A list with a tick beside the one in use, and a capsule for picking one of two or three.
+export const radios = (label, value, options, change) => choices(label, value, options, change, 'radios', 'item radio');
+export const segments = (label, value, options, change) => choices(label, value, options, change, 'segments', 'segment');

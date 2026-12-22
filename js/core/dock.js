@@ -1,7 +1,8 @@
 import { h, on, emit, onContext, isPhone, clamp } from './util.js';
 import { get, set, calm } from './settings.js';
 import * as fs from './fs.js';
-import { icon, iconUrl } from './icons.js';
+import { icon } from './icons.js';
+import { lens } from './lens.js';
 import { apps, windows, windowsOf, windowKey, launch, setDockProbe, quit, front, tidy } from './wm.js';
 import { popup } from './ui.js';
 import { emptyTrash } from './fileview.js';
@@ -15,6 +16,7 @@ export function startDock() {
   const tiles = h('div', { class: 'tiles' });
   const edge = h('div', { class: 'dock-edge' });
   dock.append(shelf, tiles);
+  lens(shelf);
   document.body.append(edge);
 
   const upright = () => !isPhone() && ['left', 'right'].includes(get('dockPos'));
@@ -59,13 +61,13 @@ export function startDock() {
   }
   function layout() {
     const n = tiles.querySelectorAll('.tile').length;
-    const room = (upright() ? innerHeight - document.getElementById('menubar').offsetHeight : innerWidth) - 50;
-    size = isPhone() ? clamp((innerWidth - 60) / n, 44, 58) : clamp(Math.min(get('dockSize'), room / n - 7), 22, 96);
+    const room = (upright() ? innerHeight - document.getElementById('menubar').offsetHeight : innerWidth) - 80;
+    size = isPhone() ? clamp((innerWidth - 72) / n, 44, 60) : clamp(Math.min(get('dockSize'), room / n - 7), 22, 96);
     dock.style.setProperty('--tile', size + 'px');
     tiles.querySelectorAll('.tile').forEach(t => t.style.removeProperty('--s'));
     emit('dock');
   }
-  setDockProbe(() => size + 18);
+  setDockProbe(() => size + 38); // the shelf, and the gap on either side of it
 
   // Tiles near the pointer swell.
   let mids = null;

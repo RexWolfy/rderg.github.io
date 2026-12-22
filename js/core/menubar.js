@@ -1,10 +1,11 @@
 import { h, on, emit, isPhone } from './util.js';
 import { get, set } from './settings.js';
-import { icon } from './icons.js';
+import { icon, glyph } from './icons.js';
 import { apps, windows, front, launch, quit, tidy } from './wm.js';
 import { popup, dropMenu } from './ui.js';
 import * as fs from './fs.js';
 import { emptyTrash } from './fileview.js';
+import { toggleSearch } from './search.js';
 
 export function clockText(now = new Date()) {
   const o = { hour: 'numeric', minute: '2-digit', hour12: !get('clock24') };
@@ -21,7 +22,7 @@ export function startMenubar(desktop) {
   const left = h('div', { class: 'menus', role: 'menubar' });
   const clock = h('button', { class: 'mb clock', 'aria-label': 'Date and time', onclick: () => launch('settings', { pane: 'time' }) });
   const speaker = h('button', { class: 'mb speaker', 'aria-label': 'Sound', onclick: () => { set('mute', !get('mute')); } });
-  bar.append(left, h('div', { class: 'status' }, speaker, clock));
+  bar.append(left, h('div', { class: 'status' }, h('button', { class: 'mb', 'aria-label': 'Search', title: 'Search', onclick: toggleSearch }, glyph('search', 16)), speaker, clock));
 
   const system = () => [
     { label: 'About This Computer', action: () => launch('about') },
@@ -46,7 +47,8 @@ export function startMenubar(desktop) {
   function windowMenu() {
     const w = front();
     return { title: 'Window', items: [
-      { label: 'Minimise', key: 'Alt M', disabled: !w, action: () => w.minimize() }, { label: 'Zoom', disabled: !w, action: () => w.zoom() },
+      { label: 'Minimise', key: 'Alt M', disabled: !w, action: () => w.minimize() }, { label: 'Zoom', disabled: !w?.resizable, checked: w?.snap === 'max', action: () => w.zoom() },
+      { label: 'Fill the Left Half', disabled: !w?.resizable, checked: w?.snap === 'left', action: () => w.snapTo('left') }, { label: 'Fill the Right Half', disabled: !w?.resizable, checked: w?.snap === 'right', action: () => w.snapTo('right') },
       { label: 'Close', key: 'Alt W', disabled: !w, action: () => w.close() }, '-',
       { label: 'Show Desktop', key: 'Alt D', disabled: !windows.some(x => !x.minimized), action: () => [...windows].forEach(x => x.minimize()) },
       ...(windows.length ? ['-', ...windows.map(x => ({ label: x.title, checked: x === w, action: () => x.focus() }))] : [])] };
@@ -57,7 +59,7 @@ export function startMenubar(desktop) {
     const list = menus(), b = left.children[i];
     if (!b) return;
     const r = b.getBoundingClientRect();
-    popup(list[i].items, r.left, r.bottom, { title: isPhone() ? list[i].title : null, onclose: () => { b.classList.remove('open'); openIndex = -1; } });
+    popup(list[i].items, r.left, r.bottom + 4, { title: isPhone() ? list[i].title : null, onclose: () => { b.classList.remove('open'); openIndex = -1; } });
     openIndex = i;
     b.classList.add('open');
   }
@@ -84,7 +86,7 @@ export function startMenubar(desktop) {
     const off = get('mute') || !get('volume');
     speaker.title = off ? 'Sound is off' : 'Sound is on';
     speaker.setAttribute('aria-pressed', String(!off));
-    speaker.innerHTML = `<svg viewBox="0 0 20 16" width="18" height="14" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"><path d="M2 5.500h3L9 2v12l-4-3.500H2z" fill="currentColor" stroke-linejoin="round"/>${off ? '<path d="M12.500 5.500l5 5M17.500 5.500l-5 5"/>' : '<path d="M12 5.500q2 2.500 0 5M14.800 3.500q4 4.500 0 9"/>'}</svg>`;
+    speaker.replaceChildren(glyph(off ? 'silent' : 'quiet', 17));
   };
   setInterval(tick, 500);
   on('windows', render);

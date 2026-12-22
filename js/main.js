@@ -8,6 +8,7 @@ import { startMenubar } from './core/menubar.js';
 import { watchIdle } from './core/saver.js';
 import { boot, startPower } from './core/power.js';
 import { dialog, menuOpen } from './core/ui.js';
+import { toggleSearch, searchOpen } from './core/search.js';
 import { front, cycle, windows, launch, restoreSession, tidy } from './core/wm.js';
 import './apps/files.js';
 import './apps/scribble.js';
@@ -27,7 +28,8 @@ startPower();
 desktop.arrange();
 
 addEventListener('keydown', e => {
-  if (!e.altKey || e.ctrlKey || e.metaKey || menuOpen() || document.querySelector('.dialog-shade')) return;
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === 'KeyK' && !document.querySelector('.dialog-shade, .boot, .off, .saver')) { e.preventDefault(); return toggleSearch(); }
+  if (!e.altKey || e.ctrlKey || e.metaKey || searchOpen() || menuOpen() || document.querySelector('.dialog-shade')) return;
   const w = front();
   if (e.code === 'KeyW') w?.close();
   else if (e.code === 'KeyM') w?.minimize();

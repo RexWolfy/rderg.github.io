@@ -1,93 +1,102 @@
 // Every icon is drawn here as SVG. They load as images, so gradient ids never clash.
 import { h } from './util.js';
 
-const lg = (id, a, b, c) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/>${c ? `<stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/>` : `<stop offset="1" stop-color="${b}"/>`}</linearGradient>`;
-const shine = `<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>`;
-const floor = (y = 60, rx = 22) => `<ellipse cx="32" cy="${y}" rx="${rx}" ry="2.6" fill="#000" opacity=".22"/>`;
-// A glossy tile for the Settings panes.
-const gel = (a, b, art) => `<defs>${lg('g', a, b)}${shine}</defs>${floor(60, 20)}
-<rect x="7" y="6" width="50" height="50" rx="12" fill="url(#g)" stroke="#000" stroke-opacity=".35"/>${art}
-<path d="M10 28V17a8 8 0 0 1 8-8h28a8 8 0 0 1 8 8v11q-22 7-44 0z" fill="url(#sh)" opacity=".5"/>`;
+const lg = (id, ...stops) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops.map(([color, alpha = 1], i) => `<stop offset="${i / (stops.length - 1)}" stop-color="${color}" stop-opacity="${alpha}"/>`).join('')}</linearGradient>`;
 
-const gear = (cx, cy, r, teeth, fill, hole) => {
-  let d = '';
-  for (let i = 0; i < teeth * 4; i++) {
-    const a = (i - .5) / (teeth * 4) * Math.PI * 2, R = i % 4 < 2 ? r : r * .78;
-    d += (i ? 'L' : 'M') + (cx + Math.cos(a) * R).toFixed(1) + ' ' + (cy + Math.sin(a) * R).toFixed(1);
-  }
-  return `<path d="${d}z" fill="${fill}" stroke="#2c333b" stroke-width="1" stroke-linejoin="round"/><circle cx="${cx}" cy="${cy}" r="${r * .52}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="${hole}" fill="#39424c" stroke="#20262c"/>`;
-};
+// Shared by every icon: a frosted layer, the light along an edge, and a soft shadow.
+const KIT = lg('glass', ['#fff', .96], ['#fff', .62]) + lg('mist', ['#fff', .5], ['#fff', .2]) + lg('rim', ['#fff', .85], ['#fff', .08], ['#fff', .4])
+  + `<filter id="lift" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.5" flood-color="#04102c" flood-opacity=".3"/></filter>`;
 
-const drop = (a, b, c) => `<defs><radialGradient id="g" cx=".5" cy=".85" r=".8"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>${shine}</defs>
-<path d="M32 4C40 18 52 27 52 41a20 20 0 0 1-40 0C12 27 24 18 32 4z" fill="url(#g)" stroke="${c}"/>
-<path d="M31 11c-5 9-14 17-15 27 3-7 9-9 15-10 5-1 9-3 9-5-2-4-6-7-9-12z" fill="url(#sh)" opacity=".85"/>
-<ellipse cx="32" cy="54" rx="11" ry="4" fill="#fff" opacity=".35"/>`;
+// The rounded square that apps sit on.
+const SQUARE = 'M20.5 3.5h23c11.5 0 17 5.5 17 17v23c0 11.5-5.5 17-17 17h-23c-11.5 0-17-5.5-17-17v-23c0-11.5 5.5-17 17-17z';
+const tile = (a, b, art) => `<defs>${lg('g', [a], [b])}${KIT}</defs><path d="${SQUARE}" fill="url(#g)"/>${art}
+<path d="M20.5 4.1h23c11.1 0 16.4 5.3 16.4 16.4v23c0 11.1-5.3 16.4-16.4 16.4h-23c-11.1 0-16.4-5.3-16.4-16.4v-23c0-11.1 5.3-16.4 16.4-16.4z" fill="none" stroke="url(#rim)" stroke-width="1.2"/>`;
+// Settings sections: the same square with one white shape on it.
+const badge = (a, b, art) => tile(a, b, `<g filter="url(#lift)" fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="0">${art}</g>`);
 
-const paper = extra => `<defs>${lg('p', '#ffffff', '#e4e9ef')}</defs>${floor(61, 18)}<path d="M13 4h27l11 11v45H13z" fill="url(#p)" stroke="#8a949f"/><path d="M40 4v11h11z" fill="#cfd8e2" stroke="#8a949f" stroke-linejoin="round"/>${extra}`;
-const lines = (from, to, color = '#a9b7c6') => { let s = ''; for (let y = from; y <= to; y += 5) s += `<path d="M19 ${y}h${y === to ? 16 : 26}" stroke="${color}" stroke-width="1.8"/>`; return s; };
+const DROP = 'M32 4C40 18 52 27 52 41a20 20 0 0 1-40 0C12 27 24 18 32 4z';
+const logo = `<defs><radialGradient id="g" cx=".5" cy=".88" r=".85"><stop offset="0" stop-color="#a9ecff"/><stop offset=".5" stop-color="#2f8fe6"/><stop offset="1" stop-color="#1148ae"/></radialGradient>${lg('sh', ['#fff', .9], ['#fff', .08])}${lg('rim', ['#fff', .75], ['#fff', .1], ['#fff', .55])}</defs>
+<path d="${DROP}" fill="url(#g)"/><path d="M31 11c-5 9-14 17-15 27 3-7 9-9 15-10 5-1 9-3 9-5-2-4-6-7-9-12z" fill="url(#sh)" opacity=".8"/><ellipse cx="32" cy="54" rx="11" ry="3.6" fill="#fff" opacity=".4"/>
+<path d="M32 5.5C39.7 18.5 51.2 27.5 51.2 41a19.2 19.2 0 0 1-38.4 0C12.8 27.5 24.3 18.5 32 5.5z" fill="none" stroke="url(#rim)" stroke-width="1.3"/>`;
 
-const bin = junk => `<defs>${lg('g', '#f7fafc', '#a9b6c3')}${lg('d', '#6f7f8f', '#3f4c59')}</defs>${floor(61, 17)}
-<ellipse cx="32" cy="14" rx="20" ry="5.5" fill="url(#d)" stroke="#5b6875"/>${junk}
-<path d="M12 14l5 42c0 5 30 5 30 0l5-42c0 7-40 7-40 0z" fill="url(#g)" fill-opacity=".82" stroke="#6b7885"/>
-<g stroke="#6b7885" stroke-width="1.3" fill="none" opacity=".75"><path d="M20 20l4 38M28 21l2 38M36 21l-2 38M44 20l-4 38"/><path d="M14 27c6 4 30 4 36 0M15 36c6 4 28 4 34 0M16 45c6 4 26 4 32 0"/></g>
-<path d="M12 14c0 7 40 7 40 0" fill="none" stroke="#fff" stroke-width="1.6"/>`;
+const paper = art => `<defs>${lg('p', ['#ffffff'], ['#e9eef6'])}${lg('fold', ['#c9d6e8'], ['#f4f8fd'])}${KIT}</defs>
+<g filter="url(#lift)"><path d="M18 4h20l14 14v34a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8V10a6 6 0 0 1 6-6z" fill="url(#p)"/></g>${art}
+<path d="M38 4v9a5 5 0 0 0 5 5h9z" fill="url(#fold)"/><path d="M18 4.5h19.8L51.5 18.2V52a7.5 7.5 0 0 1-7.5 7.5H20a7.5 7.5 0 0 1-7.5-7.5V10A5.5 5.5 0 0 1 18 4.5z" fill="none" stroke="#5a6f8e" stroke-opacity=".28"/>`;
+
+// Up at the back, a see-through can at the front.
+const bin = junk => `<defs>${lg('g', ['#ffffff', .82], ['#c3d0e0', .72])}${lg('d', ['#8496ac', .85], ['#5b6d84', .85])}${KIT}</defs>
+<ellipse cx="32" cy="14" rx="20" ry="5" fill="url(#d)"/>${junk}
+<g filter="url(#lift)"><path d="M12 14l3.6 39.5C16 58 21 60.5 32 60.5S48 58 48.4 53.5L52 14c-1 6.5-39 6.5-40 0z" fill="url(#g)"/></g>
+<path d="M22.5 27l1.8 24M32 28v24M41.5 27l-1.8 24" stroke="#5f738c" stroke-opacity=".55" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M16.5 23l2.6 29" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".9"/><ellipse cx="32" cy="14" rx="20" ry="5" fill="none" stroke="#fff" stroke-width="1.8"/>`;
+
+const folder = `<defs>${lg('b', ['#4aa3f4'], ['#1f6fd6'])}${lg('f', ['#a5dcff', .96], ['#4ba6fa', .94])}${KIT}</defs>
+<path d="M4 17a7 7 0 0 1 7-7h11.5a6 6 0 0 1 4.4 1.9l2.6 2.8a4 4 0 0 0 2.9 1.3H53a7 7 0 0 1 7 7v24H4z" fill="url(#b)"/>
+<rect x="9" y="19" width="46" height="24" rx="4" fill="#fff" fill-opacity=".85"/>
+<g filter="url(#lift)"><rect x="4" y="24" width="56" height="31" rx="7.5" fill="url(#f)"/></g><rect x="4.7" y="24.7" width="54.6" height="29.6" rx="6.9" fill="none" stroke="url(#rim)" stroke-width="1.3"/>`;
+
+const knob = (y, x, color) => `<rect x="14" y="${y}" width="36" height="6" rx="3" fill="url(#mist)" stroke="#fff" stroke-opacity=".5" stroke-width=".6"/><rect x="14" y="${y}" width="${x - 14}" height="6" rx="3" fill="${color}"/><circle cx="${x}" cy="${y + 3}" r="5.6" fill="#fff" filter="url(#lift)"/>`;
 
 const ART = {
-  logo: drop('#a9ecff', '#2f8fe6', '#0d3f96'),
-  files: `<defs>${lg('g', '#8fc6fb', '#3a86de', '#1c57ad')}${lg('w', '#ffffff', '#d5e2f0')}${shine}</defs>${floor()}
-<rect x="9" y="4" width="46" height="55" rx="6" fill="url(#g)" stroke="#143f80"/>
-<g stroke="#143f80" stroke-width="1"><rect x="13" y="9" width="38" height="21" rx="3" fill="#5ea4ee"/><rect x="13" y="34" width="38" height="21" rx="3" fill="#4a92e2"/></g>
-<rect x="22" y="13" width="20" height="6.5" rx="1.5" fill="url(#w)" stroke="#143f80" stroke-width=".8"/><rect x="22" y="38" width="20" height="6.5" rx="1.5" fill="url(#w)" stroke="#143f80" stroke-width=".8"/>
-<rect x="25" y="23" width="14" height="3.6" rx="1.8" fill="#eaf3fc" stroke="#143f80" stroke-width=".8"/><rect x="25" y="48" width="14" height="3.6" rx="1.8" fill="#eaf3fc" stroke="#143f80" stroke-width=".8"/>
-<path d="M11 24V10a4 4 0 0 1 4-4h34a4 4 0 0 1 4 4v14q-21 7-42 0z" fill="url(#sh)" opacity=".45"/>`,
-  scribble: `<defs>${lg('p', '#ffffff', '#e6ebf1')}${lg('y', '#ffe17a', '#f0a21c')}</defs>${floor()}
-<rect x="9" y="7" width="40" height="52" rx="3" fill="url(#p)" stroke="#7d8791"/><path d="M9 15h40" stroke="#d3564d" stroke-width="1.5"/>
-<g fill="none" stroke="#3c6fb5" stroke-width="1.8" stroke-linecap="round"><path d="M15 24q3-5 5 0t5 0 5 0 5 0"/><path d="M15 33q3-5 5 0t5 0 5 0"/><path d="M15 42q3-5 5 0t5 0"/></g>
-<g transform="rotate(38 44 34)"><rect x="40" y="6" width="9" height="38" fill="url(#y)" stroke="#8a5a0c"/><path d="M43 9v35M46 9v35" stroke="#c98212" stroke-width=".9"/><path d="M40 44h9l-4.500 11z" fill="#f4d8ae" stroke="#8a5a0c" stroke-linejoin="round"/><path d="M43 51.500h3L44.500 55z" fill="#222"/><rect x="40" y="2" width="9" height="6" rx="2" fill="#e88a94" stroke="#93424c"/><rect x="40" y="7.500" width="9" height="3.500" fill="#c5ced7" stroke="#6b7681" stroke-width=".8"/></g>`,
-  terminal: `<defs>${lg('g', '#f4f6f8', '#aab3bc')}${lg('s', '#2f3a44', '#07090b')}${shine}</defs>${floor()}
-<rect x="5" y="7" width="54" height="45" rx="6" fill="url(#g)" stroke="#5f6a74"/><rect x="10" y="12" width="44" height="33" rx="3" fill="url(#s)" stroke="#333"/>
-<path d="M15 20l6 5-6 5" fill="none" stroke="#8df58a" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 31h10" stroke="#8df58a" stroke-width="2.800" stroke-linecap="round"/>
-<path d="M10 25V15a3 3 0 0 1 3-3h38a3 3 0 0 1 3 3v6q-20 1-44 4z" fill="url(#sh)" opacity=".32"/><circle cx="50" cy="48.500" r="1.500" fill="#63c84c"/><path d="M22 52h20l3 7H19z" fill="#bcc5cd" stroke="#5f6a74"/>`,
-  settings: `<defs>${lg('g', '#f1f4f7', '#8d9aa7')}${lg('b', '#9cc9f7', '#2b6dc4')}</defs>${floor()}${gear(25, 27, 21, 10, 'url(#g)', 6)}${gear(46, 46, 13, 8, 'url(#b)', 4)}`,
-  about: `<defs>${lg('g', '#8fc6fb', '#1c57ad')}${shine}</defs>${floor(60, 18)}<circle cx="32" cy="32" r="25" fill="url(#g)" stroke="#143f80"/><circle cx="32" cy="19" r="4" fill="#fff"/><path d="M26 28h8v17h5M26 45h8" stroke="#fff" stroke-width="5" fill="none"/><ellipse cx="32" cy="19" rx="19" ry="11" fill="url(#sh)" opacity=".5"/>`,
+  logo, folder,
+  files: tile('#63c1ff', '#1458dd', `<rect x="18" y="12" width="28" height="22" rx="6" fill="url(#mist)"/><rect x="14.5" y="18.5" width="35" height="24" rx="7" fill="url(#mist)" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>
+<g filter="url(#lift)"><path d="M11 33a5 5 0 0 1 5-5h32a5 5 0 0 1 5 5v11.5a7.5 7.5 0 0 1-7.5 7.5h-27a7.5 7.5 0 0 1-7.5-7.5z" fill="url(#glass)"/></g><rect x="25" y="36.5" width="14" height="5.5" rx="2.75" fill="#1f6fe0"/>`),
+  scribble: tile('#ffd75e', '#ff7a3d', `<g filter="url(#lift)"><rect x="13" y="12" width="33" height="40" rx="7" fill="url(#glass)"/></g>
+<g fill="none" stroke="#f0702c" stroke-width="2.6" stroke-linecap="round"><path d="M19 22q3-4.5 6 0t6 0 6 0"/><path d="M19 31q3-4.5 6 0t6 0"/><path d="M19 40q3-4.5 6 0"/></g>
+<g transform="rotate(40 42 36)" filter="url(#lift)"><path d="M37.5 16a4.5 4.5 0 0 1 9 0v25l-3.2 8.2a1.4 1.4 0 0 1-2.6 0L37.5 41z" fill="#3c6df0"/><path d="M37.5 41h9l-3.2 8.2a1.4 1.4 0 0 1-2.6 0z" fill="#dbe7ff"/><path d="M39.7 17v23" stroke="#fff" stroke-opacity=".6" stroke-width="1.5" stroke-linecap="round"/><path d="M37.5 20.5h9" stroke="#fff" stroke-opacity=".55" stroke-width="1.6"/></g>`),
+  terminal: tile('#465064', '#0d1119', `<rect x="10.5" y="12.5" width="43" height="39" rx="9" fill="url(#mist)" opacity=".34"/><rect x="11" y="13" width="42" height="38" rx="8.5" fill="none" stroke="#fff" stroke-opacity=".22"/>
+<g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#lift)"><path d="M19 23.5l8.5 8.5-8.5 8.5" stroke="#6ff0b4"/><path d="M32.5 41H44" stroke="#fff"/></g>`),
+  settings: tile('#cfdae8', '#7487a3', knob(17, 39, '#2f86f6') + knob(29, 24, '#ff8a3d') + knob(41, 34, '#2fbf8f')),
+  about: tile('#7fd6ff', '#2a5fe0', `<g filter="url(#lift)" transform="translate(12.5 9.5) scale(.61)"><path d="${DROP}" fill="url(#glass)"/></g>`),
   trash: bin(''),
-  trashfull: bin(`<path d="M17 14l3-9 7 3 5-6 6 5 8-1 1 8-6 4H22z" fill="#fff" stroke="#8a949f" stroke-linejoin="round"/><path d="M27 8l3 7M38 7l-3 8" stroke="#b4bec8"/>`),
-  drive: `<defs>${lg('g', '#fbfcfd', '#b4bec8')}${lg('f', '#dfe5ea', '#8f9ba7')}${shine}</defs>${floor(56, 26)}
-<path d="M12 12h40l7 27H5z" fill="url(#g)" stroke="#69747f" stroke-linejoin="round"/><path d="M5 39h54v13a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z" fill="url(#f)" stroke="#69747f"/>
-<circle cx="51" cy="47" r="2.200" fill="#62cf4b" stroke="#2f7a20" stroke-width=".7"/><path d="M11 47h20" stroke="#69747f" stroke-width="1.600" stroke-dasharray="1.500 2"/>
-<g transform="translate(23.500 14.500) scale(.27 .33)">${drop('#a9ecff', '#2f8fe6', '#0d3f96').replace(/<defs>.*<\/defs>/s, '').replaceAll('url(#g)', '#3a8fe0')}</g>`,
-  folder: `<defs>${lg('b', '#6fb2f0', '#3a7fcb')}${lg('g', '#b9dcfb', '#5a9fe6')}</defs>${floor(58, 25)}
-<path d="M5 14a4 4 0 0 1 4-4h14l5 6h27a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="url(#b)" stroke="#285f9f"/>
-<path d="M5 25a3 3 0 0 1 3-3h48a3 3 0 0 1 3 3v27a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="url(#g)" stroke="#285f9f"/><path d="M7 25h50" stroke="#fff" stroke-width="1.600" opacity=".8"/>`,
-  text: paper(lines(22, 52)),
-  code: paper(`<path d="M26 27l-7 7 7 7M37 27l7 7-7 7" fill="none" stroke="#5e7488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`),
-  'p-appearance': gel('#a7d3fb', '#2b6dc4', `<circle cx="24" cy="28" r="9" fill="#ff6a5e" stroke="#8f1f17"/><circle cx="40" cy="28" r="9" fill="#ffcf48" stroke="#96690a"/><circle cx="32" cy="41" r="9" fill="#6bd257" stroke="#22701a"/>`),
-  'p-wallpaper': gel('#e9f5ff', '#7fb4e8', `<rect x="14" y="16" width="36" height="28" rx="2" fill="#bfe4ff" stroke="#23558f" stroke-width="2"/><circle cx="41" cy="24" r="4" fill="#ffd84d"/><path d="M15 43l11-14 8 9 5-5 10 10z" fill="#4fa53d"/>`),
-  'p-dock': gel('#d9dee4', '#7f8b98', `<rect x="12" y="34" width="40" height="13" rx="3" fill="#fff" fill-opacity=".55" stroke="#444e59"/><rect x="15.500" y="31" width="9" height="12" rx="2" fill="#3a86de" stroke="#1c3f70"/><rect x="27.500" y="25" width="9" height="18" rx="2" fill="#f0a21c" stroke="#8a5a0c"/><rect x="39.500" y="31" width="9" height="12" rx="2" fill="#5fc34b" stroke="#22701a"/>`),
-  'p-saver': gel('#4b5a86', '#0e1330', `<g fill="none" stroke="#a9dcff" stroke-width="1.800"><circle cx="24" cy="36" r="9"/><circle cx="41" cy="26" r="6"/><circle cx="41" cy="43" r="4"/></g><path d="M18 35a6 6 0 0 1 5-5M38 25a4 4 0 0 1 3-3" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>`),
-  'p-sound': gel('#f3c7ff', '#8a45b5', `<path d="M15 27h8l10-9v27l-10-9h-8z" fill="#fff" stroke="#4a1c69"/><path d="M38 25q5 6.500 0 13M43 20q9 11.500 0 23" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
-  'p-pointer': gel('#ffe3b0', '#e8871c', `<path d="M24 14v29l7.500-7 5 11 5-2-5-11H47z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`),
-  'p-time': gel('#d9f3ff', '#4a93bf', `<circle cx="32" cy="32" r="16" fill="#fff" stroke="#1f4e6b" stroke-width="2"/><path d="M32 22v10l7 5" fill="none" stroke="#c4342b" stroke-width="2.600" stroke-linecap="round"/>`),
-  'p-startup': gel('#c8f2ba', '#3c9a2e', `<path d="M24 22a14 14 0 1 0 16 0M32 15v17" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/>`),
-  'p-account': gel('#ffd0c4', '#cf4a35', `<circle cx="32" cy="25" r="8" fill="#fff"/><path d="M16 48c0-18 32-18 32 0z" fill="#fff"/>`),
-  'p-access': gel('#a7d3fb', '#1f5fb4', `<circle cx="32" cy="19" r="4" fill="#fff"/><path d="M18 27l14 3 14-3M32 30v8M32 37l-7 11M32 37l7 11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`),
-  'p-storage': gel('#eef1f4', '#96a2ae', `<g stroke="#444e59" fill="#dfe6ec"><path d="M17 40v7c0 5 30 5 30 0v-7z"/><path d="M17 29v8c0 5 30 5 30 0v-8z"/><path d="M17 20v7c0 5 30 5 30 0v-7z"/><ellipse cx="32" cy="20" rx="15" ry="4" fill="#fff"/></g>`),
+  trashfull: bin(`<g filter="url(#lift)"><path d="M16 15l4-9.5 8 3 4.5-5.5 7 4.5 7-.5 2 8c-6 4.5-27 4.5-32.5 0z" fill="#fff"/><path d="M28 8.5l3 6M39.5 7.5l-3.5 7" stroke="#b9c6d6" stroke-width="1.2" fill="none"/></g>`),
+  drive: `<defs>${lg('g', ['#ffffff'], ['#b9c6d8'])}${lg('d', ['#6fc6ff'], ['#1a5fd8'])}${KIT}</defs><g filter="url(#lift)"><rect x="5" y="11" width="54" height="42" rx="11" fill="url(#g)"/></g>
+<rect x="9.5" y="15.5" width="45" height="26" rx="7" fill="#fff" fill-opacity=".6"/><path d="${DROP}" transform="translate(21.7 17) scale(.32)" fill="url(#d)" stroke="none"/>
+<circle cx="49" cy="47.2" r="2" fill="#30c46c"/><path d="M12 47.2h15" stroke="#7a8ba3" stroke-width="2.2" stroke-linecap="round" opacity=".65"/><rect x="5.7" y="11.7" width="52.6" height="40.6" rx="10.3" fill="none" stroke="url(#rim)" stroke-width="1.4"/>`,
+  text: paper(`<path d="M20 26h24M20 33h24M20 40h24M20 47h14" stroke="#8ea3bf" stroke-width="2.6" stroke-linecap="round"/>`),
+  code: paper(`<path d="M27 29l-7 7.5 7 7.5M37 29l7 7.5-7 7.5" fill="none" stroke="#7a5be0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`),
+  'p-appearance': badge('#8a7bff', '#4b3fd0', `<circle cx="32" cy="32" r="14.5" stroke-width="3.5" fill="none"/><path d="M32 17.5a14.5 14.5 0 0 1 0 29z"/>`),
+  'p-wallpaper': badge('#4fd0f0', '#1187c9', `<rect x="14.5" y="17.5" width="35" height="29" rx="6" fill="none" stroke-width="3.5"/><circle cx="40.5" cy="26.5" r="3.2"/><path d="M17 43l9.5-11 7 7.5 4-3.5 9 7.5q-1 1.5-4 1.5H21q-3 0-4-2z"/>`),
+  'p-dock': badge('#56627a', '#1f2636', `<rect x="12.5" y="17" width="39" height="30" rx="7" fill="none" stroke-width="3.5"/><rect x="19" y="36.5" width="26" height="5.5" rx="2.7"/>`),
+  'p-saver': badge('#5b7cff', '#2b2f9e', `<circle cx="25" cy="36" r="9.5" fill="none" stroke-width="3.5"/><circle cx="42" cy="24" r="5.5" fill="none" stroke-width="3.2"/><circle cx="43" cy="42" r="3"/>`),
+  'p-sound': badge('#ff7d9c', '#e0315f', `<path d="M14 27.5h7l9.5-8.5v26L21 36.5h-7z" stroke-width="3"/><path d="M37 25.5q5 6.5 0 13M42.5 20.5q9 11.5 0 23" fill="none" stroke-width="3.5"/>`),
+  'p-pointer': badge('#ffb547', '#ee7a12', `<path d="M22 15v30l7.8-7 5.2 11 5-2.3-5.2-10.8H45z" stroke-width="2"/>`),
+  'p-time': badge('#54c7ec', '#1c6fd0', `<circle cx="32" cy="32" r="15" fill="none" stroke-width="3.5"/><path d="M32 23.5V32l6 4" fill="none" stroke-width="3.5"/>`),
+  'p-startup': badge('#5fe08c', '#1b9e4c', `<path d="M23.5 23a13.5 13.5 0 1 0 17 0M32 15.5v14.5" fill="none" stroke-width="4"/>`),
+  'p-account': badge('#ff9a76', '#e2502f', `<circle cx="32" cy="25" r="7.5"/><path d="M17 46.5C17 32 47 32 47 46.5q0 1.5-2 1.5H19q-2 0-2-1.5z"/>`),
+  'p-access': badge('#4aa8ff', '#1560dc', `<circle cx="32" cy="18.5" r="4"/><path d="M19 27l13 2.5L45 27M32 30v7.5M32 37l-6 11M32 37l6 11" fill="none" stroke-width="4"/>`),
+  'p-storage': badge('#a4b1c4', '#5f6e85', `<path d="M16 34h32v6.5a5.5 5.5 0 0 1-5.5 5.5h-21a5.5 5.5 0 0 1-5.5-5.5zM16 30l4-9.5a5 5 0 0 1 4.6-3h14.8a5 5 0 0 1 4.6 3L48 30z"/><circle cx="42" cy="40" r="2" fill="#5f6e85"/>`),
 };
-const face = (a, b, art) => `<defs>${lg('g', a, b)}${shine}</defs><rect width="64" height="64" rx="8" fill="url(#g)"/>${art}<path d="M0 26V8a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8v18q-32 10-64 0z" fill="url(#sh)" opacity=".3"/>`;
+
+const face = (a, b, art) => `<defs>${lg('g', [a], [b])}</defs><rect width="64" height="64" fill="url(#g)"/>${art}`;
 export const AVATARS = ['drop', 'moon', 'cactus', 'kite', 'boat', 'mug'];
 Object.assign(ART, {
-  'a-drop': face('#d8f0ff', '#6fb0ea', `<path d="M32 10c7 13 16 20 16 31a16 16 0 0 1-32 0c0-11 9-18 16-31z" fill="#2f7de1" stroke="#fff" stroke-width="2.500"/>`),
-  'a-moon': face('#4d5a9c', '#1a1f4a', `<path d="M42 45A19 19 0 1 1 34 13a15 15 0 1 0 8 32z" fill="#ffe89a"/><circle cx="48" cy="20" r="2" fill="#fff"/><circle cx="53" cy="33" r="1.500" fill="#fff"/>`),
-  'a-cactus': face('#ffe7b8', '#f0a45e', `<path d="M32 56V16M32 40H19V28M32 34h13V22" fill="none" stroke="#2f8a43" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 57h48" stroke="#a8632b" stroke-width="5" stroke-linecap="round"/>`),
-  'a-kite': face('#bfe8ff', '#58a7dd', `<path d="M36 8l14 18-20 20L18 22z" fill="#e2483d" stroke="#fff" stroke-width="2"/><path d="M36 8l-6 38M18 22l32 4" stroke="#fff" stroke-width="2"/><path d="M30 46q-10 2-8 8t-10 4" fill="none" stroke="#fff" stroke-width="2.500"/>`),
-  'a-boat': face('#dff5ff', '#7cc4de', `<path d="M31 10v30H13zM35 17v23h14z" fill="#fff" stroke="#3b6f8c" stroke-width="1.500"/><path d="M10 43h45l-7 11H17z" fill="#c4452f"/><path d="M0 55q8-5 16 0t16 0 16 0 16 0v9H0z" fill="#2a78b0"/>`),
-  'a-mug': face('#e8dccb', '#b08d68', `<path d="M42 28h5a7 7 0 0 1 0 16h-5" fill="none" stroke="#fff" stroke-width="5"/><path d="M14 23h29v22a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8z" fill="#fff"/><path d="M23 17q-4-4 0-8M33 17q-4-4 0-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
+  'a-drop': face('#c9ecff', '#5aa6f5', `<path d="M32 11c7 13 15 19 15 29a15 15 0 0 1-30 0c0-10 8-16 15-29z" fill="#fff"/><path d="M24 40a8.5 8.5 0 0 0 8 8.5" fill="none" stroke="#5aa6f5" stroke-width="3" stroke-linecap="round"/>`),
+  'a-moon': face('#6672d8', '#1f2360', `<path d="M42 45A17 17 0 1 1 35 16a14 14 0 1 0 7 29z" fill="#ffe89a"/><circle cx="46" cy="22" r="2" fill="#fff"/><circle cx="50" cy="34" r="1.5" fill="#fff"/>`),
+  'a-cactus': face('#ffe7b8', '#f7a05c', `<path d="M32 58V17M32 40H21V29M32 34h11V24" fill="none" stroke="#2f9a55" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 56h64v8H0z" fill="#c8703a"/>`),
+  'a-kite': face('#bfe8ff', '#4d9fe6', `<path d="M36 12l12 15-18 18-10-21z" fill="#ff5a4e"/><path d="M36 12l-6 33M20 24l28 3" stroke="#fff" stroke-width="2"/><path d="M30 45q-8 2-6 7" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`),
+  'a-boat': face('#dff5ff', '#7ccbe8', `<path d="M31 14v25H16zM35 19v20h12z" fill="#fff"/><path d="M13 42h39l-6 10H19z" fill="#f0573f"/><path d="M0 51q8-4 16 0t16 0 16 0 16 0v13H0z" fill="#2b83c8"/>`),
+  'a-mug': face('#f3dfc8', '#c08a5c', `<path d="M42 30h3a6 6 0 0 1 0 13h-4" fill="none" stroke="#fff" stroke-width="4.5"/><path d="M17 25h26v18a8 8 0 0 1-8 8H25a8 8 0 0 1-8-8z" fill="#fff"/><path d="M25 19q-3.5-3.5 0-7M34 19q-3.5-3.5 0-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
 });
 
 const cache = {};
 export const iconUrl = name => cache[name] ||= 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 64 64">${ART[name] || ART.text}</svg>`);
 export const icon = (name, cls = 'ico') => h('img', { src: iconUrl(name), class: cls, alt: '', draggable: false });
-export const logoSvg = ART.logo;
+
+// Small line drawings for buttons. They take the colour of the text around them.
+const GLYPHS = {
+  back: 'M10 3L5 8l5 5', forward: 'M6 3l5 5-5 5', up: 'M8 13V3.5M3.5 8L8 3.5 12.5 8', updown: 'M5 6l3-3 3 3M5 10l3 3 3-3', tick: 'M3 8.5l3.5 3.5L13 4.5',
+  icons: 'M2.5 2.5h4v4h-4zM9.5 2.5h4v4h-4zM2.5 9.5h4v4h-4zM9.5 9.5h4v4h-4z', list: 'M2.5 4h11M2.5 8h11M2.5 12h11',
+  newFolder: 'M7.5 13H3.2A1.7 1.7 0 0 1 1.5 11.3V4.2A1.7 1.7 0 0 1 3.2 2.5H6l1.6 1.8h5.2A1.7 1.7 0 0 1 14.5 6v2M12 10v5M9.5 12.5h5',
+  search: 'M7 2.5a4.5 4.5 0 1 1 0 9a4.5 4.5 0 0 1 0-9zM10.4 10.4l3.3 3.3',
+  close: 'M5 5l6 6M11 5l-6 6', min: 'M4.5 8h7', zoom: 'M8 4.5v7M4.5 8h7', more: 'M3 8h.01M8 8h.01M13 8h.01',
+  quiet: 'M2 6.2h2.3L7.7 3v10L4.3 9.8H2zM10.5 6.5q1.3 1.5 0 3M12.7 4.5q3 3.5 0 7', silent: 'M2 6.2h2.3L7.7 3v10L4.3 9.8H2zM10.8 6.2l3.6 3.6M14.4 6.2l-3.6 3.6',
+};
+export function glyph(name, size = 16) {
+  const el = h('span', { class: 'glyph glyph-' + name, 'aria-hidden': 'true' });
+  el.innerHTML = `<svg viewBox="0 0 16 16" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${GLYPHS[name]}"/></svg>`;
+  return el;
+}
 
 // Which icon a file gets.
 export function iconFor(path, node) {

@@ -245,7 +245,7 @@ export const commands = {
   wc: def('Text', 'wc [file]', 'Count lines, words and letters', o => { const t = input(o); return `${linesOf(t).length} lines, ${(t.match(/\S+/g) || []).length} words, ${t.length} letters`; }),
   rev: def('Text', 'rev [file]', 'Turn lines backwards', o => linesOf(input(o)).map(l => [...l].reverse().join('')).join('\n')),
 
-  theme: def('This computer', 'theme [aqua or frost]', 'Change the look', ({ args }) => { if (!args[0]) return get('theme'); if (!['aqua', 'frost'].includes(args[0])) boom('There are two looks: aqua and frost'); set('theme', args[0]); }),
+  theme: def('This computer', 'theme [light or dark]', 'Change the look', ({ args }) => { if (!args[0]) return get('theme'); if (!['light', 'dark'].includes(args[0])) boom('There are two looks: light and dark'); set('theme', args[0]); }),
   accent: def('This computer', 'accent [colour]', 'Change the button colour', ({ args }) => { if (!args[0]) return Object.keys(ACCENTS).map(a => (a === get('accent') ? '* ' : '  ') + a).join('\n'); if (!Object.hasOwn(ACCENTS, args[0])) boom(`${args[0]}: not one of ${Object.keys(ACCENTS).join(', ')}`); set('accent', args[0]); }),
   wallpaper: def('This computer', 'wallpaper [name]', 'Change the picture behind it all', ({ args }) => { if (!args[0]) return Object.keys(WALLPAPERS).join('\n'); if (!Object.hasOwn(WALLPAPERS, args[0])) boom(`${args[0]}: no such wallpaper`); set('wallpaper', args[0]); }),
   dock: def('This computer', 'dock [left, bottom, right or top]', 'Move the Dock', ({ args }) => { if (!args[0]) return get('dockPos'); if (!['left', 'bottom', 'right', 'top'].includes(args[0])) boom('The Dock can go left, bottom, right or top'); set('dockPos', args[0]); }),
@@ -254,13 +254,13 @@ export const commands = {
   whoami: def('This computer', 'whoami', 'Your user name', () => user()),
   sysinfo: def('This computer', 'sysinfo', 'About this computer, with a picture', () => {
     const pic = ['      .      ', '     / \\     ', '    /   \\    ', '   /  .  \\   ', '  |  /    |  ', '  | (     |  ', "   \\ '.  /   ", "    '---'    "];
-    const facts = [`${user()}@rdergos`, 'rdergOS 1.0 (Lagoon)', `Look      ${get('theme')}, ${get('accent')}`, `Screen    ${innerWidth} x ${innerHeight}`, `Dock      ${get('dockPos')}`, 'Processor 450 MHz', 'Memory    128 MB', `On disk   ${bytes(fs.size('/'))}`];
+    const facts = [`${user()}@rdergos`, 'rdergOS 1.0 (Lagoon)', `Look      ${get('theme')}, ${get('accent')}`, `Screen    ${innerWidth} x ${innerHeight}`, `Dock      ${get('dockPos')}`, 'Processor 8 cores', 'Memory    8 GB', `On disk   ${bytes(fs.size('/'))}`];
     return pic.map((l, i) => C.cyan + l + C.off + '  ' + (i ? facts[i] : C.yellow + facts[0] + C.off)).join('\n');
   }),
   history: def('This computer', 'history', 'What you typed before', ({ sh }) => sh.history.map((l, i) => String(i + 1).padStart(4) + '  ' + l).join('\n')),
   clear: def('This computer', 'clear', 'Wipe the screen', ({ sh }) => { sh.io.clear(); }),
   exit: def('This computer', 'exit', 'Close Terminal', ({ sh }) => { sh.io.exit(); }),
-  uname: def(null, 'uname', 'The system name', ({ args }) => args[0] === '-a' ? 'rdergOS 1.0 Lagoon 23 Nov 2001' : 'rdergOS'),
+  uname: def(null, 'uname', 'The system name', ({ args }) => args[0] === '-a' ? 'rdergOS 1.0 Lagoon 23 Nov 2026' : 'rdergOS'),
   man: def(null, 'man <command>', 'Same as help', o => commands.help.run(o)),
   true: def(null, 'true', 'Succeed at nothing', () => {}),
   false: def(null, 'false', 'Fail at nothing', () => false),

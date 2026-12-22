@@ -19,8 +19,7 @@ function open({ path = null } = {}) {
   let big = 1, mono = false;
   const area = h('textarea', { class: 'page', 'aria-label': 'Text', spellcheck: false, readOnly: !!path && !fs.writable(path) });
   area.value = saved;
-  const foot = h('footer', { class: 'foot' });
-  const count = () => { const n = (area.value.match(/\S+/g) || []).length; foot.textContent = `${n} ${n === 1 ? 'word' : 'words'}${area.readOnly ? ', read-only' : ''}`; };
+  const count = () => { const n = (area.value.match(/\S+/g) || []).length; win.setSub(`${n} ${n === 1 ? 'word' : 'words'}${area.readOnly ? ', read-only' : ''}`); };
   const look = () => { area.style.fontSize = big + 'rem'; area.classList.toggle('mono', mono); };
   const mark = () => { win.setDirty(area.value !== saved); count(); };
   area.addEventListener('input', mark);
@@ -56,7 +55,7 @@ function open({ path = null } = {}) {
 
   const win = openWindow({
     app: 'scribble', title: path ? fs.base(path) : 'Untitled', width: 520, height: 440, minW: 240, args: { path },
-    body: h('div', { class: 'scribble' }, area, foot),
+    body: h('div', { class: 'scribble' }, area),
     menus: () => [
       { title: 'File', items: [{ label: 'New', action: () => open({}) }, { label: 'Open…', action: () => openPath(fs.HOME + '/Documents') }, '-', { label: 'Save', key: 'Ctrl S', disabled: area.readOnly, action: save }, { label: 'Save As…', action: saveAs }] },
       { title: 'Edit', items: [{ label: 'Undo', disabled: area.readOnly, action: () => { area.focus(); document.execCommand('undo'); } }, { label: 'Select All', action: () => { area.focus(); area.select(); } }] },

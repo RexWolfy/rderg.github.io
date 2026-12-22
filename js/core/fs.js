@@ -15,7 +15,7 @@ const dir = (time = now()) => ({ dir: true, time, kids: new Map() });
 const file = (text = '', time = now(), extra) => ({ dir: false, time, text, ...extra });
 
 // A seed is a plain object: strings are files, objects are folders.
-const SEED_TIME = new Date(2001, 10, 23, 21, 4).getTime();
+const SEED_TIME = new Date(2026, 10, 23, 21, 4).getTime();
 function plant(seed) {
   const d = dir(SEED_TIME);
   for (const [name, v] of Object.entries(seed)) {
