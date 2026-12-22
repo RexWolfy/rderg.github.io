@@ -19,7 +19,7 @@ A few places to start:
   - Files you make in Scribble show up in Terminal, and the other way round.
   - Threw the wrong thing away? Open the Trash and put it back.
 
-If you get stuck in Terminal, type "help".
+If you get stuck in Terminal, type "help". If you'd rather talk to somebody, type "rdrg". It isn't clever, but it's very well prepared.
 
 rderg
 `;

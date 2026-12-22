@@ -129,6 +129,16 @@ export function openWindow({ app, title, width = 520, height = 380, minW = 260, 
     zoom() {
       win.snapTo(win.snap === 'max' ? null : 'max');
     },
+    // Makes the window bigger, and keeps it on the screen.
+    grow(w, hh) {
+      if (!resizable || isPhone() || win.snap) return;
+      const a = workArea();
+      el.classList.add('gliding');
+      setTimeout(() => el.classList.remove('gliding'), 260);
+      rect.w = Math.max(rect.w, Math.min(w, a.w - 12)); rect.h = Math.max(rect.h, Math.min(hh, a.h - 12));
+      rect.x = clamp(rect.x, a.x + 6, Math.max(a.x + 6, a.x + a.w - rect.w - 6)); rect.y = clamp(rect.y, a.y + 6, Math.max(a.y + 6, a.y + a.h - rect.h - 6));
+      win.place();
+    },
     // Snapping to the same place twice puts the window back.
     snapTo(id, free = win.free || { ...rect }) {
       if (!resizable || isPhone()) return;

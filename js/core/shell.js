@@ -266,6 +266,18 @@ export const commands = {
   }),
   calc: def('Text', 'calc <sum>', 'Do a sum, such as calc “(2 + 3) * 4”', ({ args, text }) => sum(args.join(' ') || text || boom('Give me a sum'))),
 
+  rdrg: def('Company', 'rdrg [question]', 'Talk to rdrg, an assistant. Add -p for one plain answer', async ({ args, text, sh, tty }) => {
+    const plain = args[0] === '-p', line = (plain ? args.slice(1) : args).join(' ').trim();
+    if (!plain && tty && text == null && sh.io.take) {
+      const { start } = await import('../rdrg/screen.js').catch(() => boom('rdrg didn’t load. Check your connection and try again'));
+      const turns = await sh.io.take(t => start(t, line));
+      return turns ? 'rdrg went back to the pond.' : '';
+    }
+    if (!line && !text) boom('Ask it something, such as rdrg -p "why is the sky blue"');
+    const { once } = await import('../rdrg/screen.js').catch(() => boom('rdrg didn’t load. Check your connection and try again'));
+    return once(line || text, line ? text : null);
+  }),
+
   sites: def('The Pond', 'sites', 'List every website', ({ tty }) => SITES.map(s => tty ? C.green + s.host.padEnd(20) + C.off + s.name : s.host).join('\n')),
   browse: def('The Pond', 'browse <address or words>', 'Open a website, or search for one', ({ args }) => { const a = address(args.join(' ')); launch('paddle', { url: urlOf(a) }); }),
   dredge: def('The Pond', 'dredge <words>', 'Search the Pond from here', ({ args }) => { const l = search(some(args, 'words').join(' ')); return l.length ? l.slice(0, 8).map(p => C.green + p.url.replace(/\/$/, '') + C.off + '\n  ' + p.title).join('\n') : (boom('Nothing came up but mud')); }),
