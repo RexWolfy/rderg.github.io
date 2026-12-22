@@ -5,6 +5,9 @@ import { get, set, ACCENTS } from './settings.js';
 import { WALLPAPERS } from './wallpaper.js';
 import { bytes } from './util.js';
 import { apps, launch, windows } from './wm.js';
+import { SITES, siteAt, address, urlOf, search } from '../sites/index.js';
+import { pageText } from '../sites/text.js';
+import { DUCK, FORTUNES, PINGS, unknown } from './chatter.js';
 
 const C = { red: '\x1b[31m', green: '\x1b[32m', yellow: '\x1b[33m', blue: '\x1b[34m', cyan: '\x1b[36m', dim: '\x1b[2m', off: '\x1b[0m' };
 const boom = m => { throw new fs.FsError(m); };
@@ -68,8 +71,8 @@ export function makeShell(io) {
     get env() { return { HOME: fs.HOME, USER: user(), PWD: sh.cwd, SHELL: 'rsh', '?': String(sh.status) }; },
     status: 0,
     path: p => fs.resolve(p, sh.cwd),
-    // Runs one line. Text goes out through io.print.
-    run(line) {
+    // Runs one line. Text goes out through io.print. Most commands finish at once; `fetch` takes a moment.
+    async run(line) {
       let tokens;
       try { tokens = parse(line, sh); } catch (e) { io.print(C.red + e.message + C.off + '\n'); sh.status = 2; return; }
       let i = 0, go = true;
@@ -78,12 +81,12 @@ export function makeShell(io) {
         while (i < tokens.length && !['&&', '||', ';'].includes(tokens[i].op)) chain.push(tokens[i++]);
         const op = tokens[i++]?.op;
         if (!chain.length) { io.print(C.red + 'Something is missing next to “' + (op || '') + '”' + C.off + '\n'); sh.status = 2; return; }
-        if (go) sh.status = pipeline(chain) ? 0 : 1;
+        if (go) sh.status = await pipeline(chain) ? 0 : 1;
         go = op === '&&' ? sh.status === 0 : op === '||' ? sh.status !== 0 : true;
       }
     },
   };
-  function pipeline(tokens) {
+  async function pipeline(tokens) {
     const parts = [[]];
     for (const t of tokens) t.op === '|' ? parts.push([]) : parts[parts.length - 1].push(t);
     let text = null, ok = true;
@@ -102,8 +105,8 @@ export function makeShell(io) {
         const name = args.shift();
         if (!name) { if (into && parts.length === 1) { fs.write(into, '', add); return true; } boom('There is nothing to run on one side of the “|”'); }
         const cmd = Object.hasOwn(commands, name) && commands[name];
-        if (!cmd) boom(`${name}: no such command. Try “help”.`);
-        const r = cmd.run({ args, text, sh, tty: last && !into });
+        if (!cmd) boom(unknown(name, args, sh, commands));
+        const r = await cmd.run({ args, text, sh, tty: last && !into });
         text = typeof r === 'string' ? r : '';
         if (text && !text.endsWith('\n')) text += '\n';
         ok = r !== false;
@@ -180,11 +183,12 @@ export const commands = {
     walk(p, '');
     return out.join('\n');
   }),
-  open: def('Getting around', 'open <file, folder or app>', 'Open something in its app', ({ args, sh }) => {
+  open: def('Getting around', 'open <file, folder, app or website>', 'Open something in its app', ({ args, sh }) => {
     if (args[0] === '-a') args = args.slice(1);
     const name = some(args, 'file or app').join(' '), p = sh.path(name);
     if (fs.exists(p)) { sh.io.open(p); return; }
     const a = Object.values(apps).find(x => x.name.toLowerCase() === name.toLowerCase().replace(/\.app$/, ''));
+    if (!a && siteAt(address(name).host)) { launch('paddle', { url: urlOf(address(name)) }); return; }
     if (!a) boom(`${name}: No such file or app`);
     launch(a.id);
   }),
@@ -245,6 +249,37 @@ export const commands = {
   wc: def('Text', 'wc [file]', 'Count lines, words and letters', o => { const t = input(o); return `${linesOf(t).length} lines, ${(t.match(/\S+/g) || []).length} words, ${t.length} letters`; }),
   rev: def('Text', 'rev [file]', 'Turn lines backwards', o => linesOf(input(o)).map(l => [...l].reverse().join('')).join('\n')),
 
+  tee: def('Text', 'tee <file>', 'Save what comes through, and pass it on', ({ args, text, sh }) => { some(args, 'file').forEach(a => fs.write(sh.path(a), text ?? '')); return text ?? ''; }),
+  seq: def('Text', 'seq [from] <to>', 'Count', ({ args }) => {
+    const n = args.map(Number), [a, b] = n.length > 1 ? n : [1, n[0]];
+    if (!args.length || n.some(x => !Number.isInteger(x))) boom('seq needs whole numbers, such as seq 5');
+    if (Math.abs(b - a) > 2000) boom('That is more numbers than I am willing to say');
+    return Array.from({ length: Math.abs(b - a) + 1 }, (_, i) => a + Math.sign(b - a) * i).join('\n');
+  }),
+  calc: def('Text', 'calc <sum>', 'Do a sum, such as calc “(2 + 3) * 4”', ({ args, text }) => sum(args.join(' ') || text || boom('Give me a sum'))),
+
+  sites: def('The Pond', 'sites', 'List every website', ({ tty }) => SITES.map(s => tty ? C.green + s.host.padEnd(20) + C.off + s.name : s.host).join('\n')),
+  browse: def('The Pond', 'browse <address or words>', 'Open a website, or search for one', ({ args }) => { const a = address(args.join(' ')); launch('paddle', { url: urlOf(a) }); }),
+  dredge: def('The Pond', 'dredge <words>', 'Search the Pond from here', ({ args }) => { const l = search(some(args, 'words').join(' ')); return l.length ? l.slice(0, 8).map(p => C.green + p.url.replace(/\/$/, '') + C.off + '\n  ' + p.title).join('\n') : (boom('Nothing came up but mud')); }),
+  fetch: def('The Pond', 'fetch <address>', 'Read a page as plain text', async ({ args }) => {
+    const p = await pageText(some(args, 'address')[0]).catch(() => boom('The page got stuck on the way up'));
+    return p ? p.text : boom(`${args[0]}: No water here`);
+  }),
+  ping: def('The Pond', 'ping <address>', 'Throw a stone at a website', ({ args }) => {
+    const s = siteAt(address(some(args, 'address')[0]).host) || boom(`${args[0]}: The stone was never heard to land`);
+    return `Throwing 4 stones at ${s.host}\n` + [1, 2, 3, 4].map(n => `stone ${n}: ${PINGS[s.id]?.[n - 1] || `${3 + (s.id.length * n * 7) % 19} ripples`}`).join('\n');
+  }),
+
+  duck: def('No reason', 'duck <words>', 'A duck says it for you', ({ args, text }) => DUCK(args.join(' ') || text?.trim() || 'quack')),
+  fortune: def('No reason', 'fortune', 'Some advice', () => FORTUNES[Math.floor(Math.random() * FORTUNES.length)]),
+  roll: def('No reason', 'roll [2d6]', 'Roll dice', ({ args }) => {
+    const m = /^(\d*)d?(\d+)$/.exec(args[0] || 'd6') || boom('Say it like 2d6, for two dice with six sides');
+    const [n, sides] = args[0]?.includes('d') || !args[0] ? [+(m[1] || 1), +m[2]] : [1, +args[0]];
+    if (n > 50 || !n) boom('I have between 1 and 50 dice'); if (!sides) boom('A dice with no sides is a hole');
+    const r = Array.from({ length: n }, () => 1 + Math.floor(Math.random() * sides));
+    return n > 1 ? `${r.join(' + ')} = ${r.reduce((a, b) => a + b)}` : String(r[0]);
+  }),
+
   theme: def('This computer', 'theme [light or dark]', 'Change the look', ({ args }) => { if (!args[0]) return get('theme'); if (!['light', 'dark'].includes(args[0])) boom('There are two looks: light and dark'); set('theme', args[0]); }),
   accent: def('This computer', 'accent [colour]', 'Change the button colour', ({ args }) => { if (!args[0]) return Object.keys(ACCENTS).map(a => (a === get('accent') ? '* ' : '  ') + a).join('\n'); if (!Object.hasOwn(ACCENTS, args[0])) boom(`${args[0]}: not one of ${Object.keys(ACCENTS).join(', ')}`); set('accent', args[0]); }),
   wallpaper: def('This computer', 'wallpaper [name]', 'Change the picture behind it all', ({ args }) => { if (!args[0]) return Object.keys(WALLPAPERS).join('\n'); if (!Object.hasOwn(WALLPAPERS, args[0])) boom(`${args[0]}: no such wallpaper`); set('wallpaper', args[0]); }),
@@ -262,12 +297,33 @@ export const commands = {
   exit: def('This computer', 'exit', 'Close Terminal', ({ sh }) => { sh.io.exit(); }),
   uname: def(null, 'uname', 'The system name', ({ args }) => args[0] === '-a' ? 'rdergOS 1.0 Lagoon 23 Nov 2026' : 'rdergOS'),
   man: def(null, 'man <command>', 'Same as help', o => commands.help.run(o)),
+  sh: def(null, 'sh <file>', 'Run every line of a file', async ({ args, sh }) => {
+    if ((sh.deep = (sh.deep || 0) + 1) > 5) { sh.deep = 0; boom('That file runs itself. I have stopped it for its own good'); }
+    try { for (const l of linesOf(fs.read(sh.path(some(args, 'file')[0])))) await sh.run(l); } finally { sh.deep = Math.max(0, sh.deep - 1); }
+  }),
   true: def(null, 'true', 'Succeed at nothing', () => {}),
   false: def(null, 'false', 'Fail at nothing', () => false),
   sudo: def(null, 'sudo <command>', 'Ask nicely', () => boom('You are a guest here. rderg has the only key.')),
   edit: def(null, 'edit <file>', 'Open a file in Scribble', ({ args, sh }) => { const p = sh.path(some(args, 'file').join(' ')); if (!fs.exists(p)) fs.touch(p); sh.io.open(p); }),
   hello: def(null, 'hello', 'Hello', () => `Hello, ${get('userName')}.`),
 };
+// Works out a sum. Only numbers, brackets and + - * / ^ % are understood.
+function sum(src) {
+  const t = src.replace(/×|x/g, '*').replace(/÷/g, '/').match(/\d*\.?\d+|[-+*/^%()]|\S/g) || [];
+  let i = 0;
+  const atom = () => {
+    const c = t[i++];
+    if (c === '-') return -power();
+    if (c === '(') { const v = add(); if (t[i++] !== ')') boom('A bracket is missing its other half'); return v; }
+    return /^[\d.]+$/.test(c || '') ? +c : boom(c ? `I can’t do “${c}”` : 'That sum stops half way');
+  };
+  const power = () => { const a = atom(); if (t[i] !== '^') return a; i++; return a ** power(); };
+  const times = () => { let a = power(); while (/^[*/%]$/.test(t[i] || '')) { const o = t[i++], b = power(); if (!b && o !== '*') boom('You can’t divide by nothing. The duck tried'); a = o === '*' ? a * b : o === '/' ? a / b : a % b; } return a; };
+  const add = () => { let a = times(); while (t[i] === '+' || t[i] === '-') a = t[i++] === '+' ? a + times() : a - times(); return a; };
+  const v = add();
+  if (i < t.length) boom(`I can’t do “${t[i]}” there`);
+  return String(+v.toPrecision(12));
+}
 function cut({ args, text, sh }, pick) {
   let n = 10;
   const r = [];
@@ -290,6 +346,12 @@ export function complete(line, sh) {
     head = word.slice(0, word.lastIndexOf('/') + 1);
     const tail = word.slice(head.length), d = fs.resolve(head || '.', sh.cwd);
     options = fs.isDir(d) ? fs.list(d).filter(i => i.name.toLowerCase().startsWith(tail.toLowerCase()) && (tail[0] === '.' || i.name[0] !== '.')).map(i => ({ name: i.name, end: i.node.dir ? '/' : ' ' })) : [];
+  }
+  // Addresses and apps can be finished too, where they make sense.
+  const verb = /([a-z]+)\s+$/.exec(before)?.[1], more = !head && word && ({ browse: 'sites', fetch: 'sites', ping: 'sites', open: 'both' })[verb];
+  if (more) {
+    const extra = [...SITES.map(s => s.host), ...(more === 'both' ? Object.values(apps).map(a => a.name.toLowerCase()) : [])].filter(n => n.startsWith(word.toLowerCase())).map(name => ({ name, end: ' ' }));
+    options = more === 'sites' ? extra : [...options, ...extra.filter(e => !options.some(o => o.name.toLowerCase() === e.name))];
   }
   if (!options.length) return { line, options: [] };
   let same = options[0].name;

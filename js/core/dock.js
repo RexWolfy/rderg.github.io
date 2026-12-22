@@ -7,7 +7,7 @@ import { apps, windows, windowsOf, windowKey, launch, setDockProbe, quit, front,
 import { popup } from './ui.js';
 import { emptyTrash } from './fileview.js';
 
-const PINNED = ['files', 'scribble', 'terminal', 'settings'];
+const PINNED = ['files', 'paddle', 'scribble', 'terminal', 'settings'];
 export const POSITIONS = { left: 'Left', bottom: 'Bottom', right: 'Right', top: 'Top' };
 
 export function startDock() {

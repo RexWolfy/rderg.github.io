@@ -11,6 +11,7 @@ import { dialog, menuOpen } from './core/ui.js';
 import { toggleSearch, searchOpen } from './core/search.js';
 import { front, cycle, windows, launch, restoreSession, tidy } from './core/wm.js';
 import './apps/files.js';
+import './apps/paddle.js';
 import './apps/scribble.js';
 import './apps/terminal.js';
 import './apps/settings.js';

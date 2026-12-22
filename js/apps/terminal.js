@@ -43,11 +43,13 @@ function open({ cwd } = {}) {
   const ask = () => { prompt.textContent = `${user()}:${fs.nice(sh.cwd)}$ `; if (win) { win.setTitle('Terminal: ' + fs.nice(sh.cwd)); win.args.cwd = sh.cwd; } };
   const type = s => input.setRangeText(s, input.selectionStart, input.selectionEnd, 'end');
   function echo(line) { log.append(h('span', { class: 'c-prompt' }, prompt.textContent), line + '\n'); }
-  function enter() {
+  let busy = false;
+  async function enter() {
+    if (busy) return;
     const line = input.value;
     input.value = '';
     echo(line);
-    if (line.trim()) { if (sh.history[sh.history.length - 1] !== line) sh.history.push(line); sh.run(line); }
+    if (line.trim()) { if (sh.history[sh.history.length - 1] !== line) sh.history.push(line); busy = true; try { await sh.run(line); } finally { busy = false; } }
     at = sh.history.length;
     ask();
     down();
@@ -87,7 +89,7 @@ function open({ cwd } = {}) {
   });
   win.focusTarget = () => input;
   print(`rdergOS 1.0 (Lagoon)\nType \x1b[33mhelp\x1b[0m to see what works.\n\n`);
-  if (fs.exists(fs.HOME + '/.profile') && !fs.isDir(fs.HOME + '/.profile')) fs.read(fs.HOME + '/.profile').split('\n').filter(l => l.trim() && !/^\s*(exit|terminal|open)\b/.test(l)).forEach(l => sh.run(l));
+  if (fs.exists(fs.HOME + '/.profile') && !fs.isDir(fs.HOME + '/.profile')) fs.read(fs.HOME + '/.profile').split('\n').filter(l => l.trim() && !/^\s*(exit|terminal|open)\b/.test(l)).reduce((before, l) => before.then(() => sh.run(l)), Promise.resolve()).then(ask);
   ask();
   input.focus({ preventScroll: true });
   return win;

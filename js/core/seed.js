@@ -10,6 +10,7 @@ A few places to start:
   - Settings has a dark side, nine wallpapers, and a Dock that will sit on any side of the screen.
   - Drag a window to the left or right edge and it fills that half. Drag it to the top and it fills the screen.
   - The magnifying glass at the top finds apps, settings and files.
+  - Paddle goes on the internet. Ours is called the Pond, and it has fourteen websites. We are very proud.
   - Files you make in Scribble show up in Terminal, and the other way round.
   - Threw the wrong thing away? Open the Trash and put it back.
 
@@ -80,7 +81,7 @@ rderg
 const app = id => ({ app: id });
 export const systemSeed = () => ({
   Applications: {
-    'Files.app': app('files'), 'Scribble.app': app('scribble'),
+    'Files.app': app('files'), 'Paddle.app': app('paddle'), 'Scribble.app': app('scribble'),
     'Terminal.app': app('terminal'), 'Settings.app': app('settings'),
   },
   System: {

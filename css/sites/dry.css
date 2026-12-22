@@ -1,0 +1,5 @@
+/* The page for places that don't exist. */
+:host { background: linear-gradient(#cfeeff, #fdf6e6 62%); color: #3b3326; font-family: 'Open Sans', sans-serif; }
+.dry { min-height: 100cqh; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 60px 24px; text-align: center; }
+h1 { font-size: 30px; line-height: 1.2; letter-spacing: -.02em; }
+p { max-width: 38ch; } a { color: #0a63a8; font-weight: 600; }

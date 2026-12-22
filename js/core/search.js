@@ -1,4 +1,4 @@
-// Search: finds apps, settings, folders and files by name.
+// Search: finds apps, settings, folders, files and websites.
 import { h, isPhone } from './util.js';
 import { icon, iconFor, glyph } from './icons.js';
 import { apps, launch } from './wm.js';
@@ -6,6 +6,7 @@ import { dropMenu } from './ui.js';
 import { openPath, showName } from './fileview.js';
 import { play } from './sound.js';
 import * as fs from './fs.js';
+import { search as pond } from '../sites/index.js';
 
 // Hidden files and the Trash are left out.
 function everything(dir = fs.HOME, out = []) {
@@ -25,6 +26,7 @@ function find(words) {
     ['Apps', best(Object.values(apps).map(a => ({ name: a.name, art: a.icon, go: () => launch(a.id) })))],
     ['Settings', best((apps.settings?.sections || []).map(s => ({ name: s.name, art: s.icon, go: () => launch('settings', { pane: s.id }) })))],
     ['Files', best(everything())],
+    ['The Pond', q.length > 1 ? pond(words).slice(0, 4).map(p => ({ name: p.title, art: 'paddle', sub: p.url.split('/')[0], go: () => launch('paddle', { url: p.url }) })) : []],
   ].filter(([, list]) => list.length);
 }
 

@@ -1,0 +1,22 @@
+/* Fonts for the sites in Paddle. A browser only fetches one when a page uses it. */
+@font-face { font-family: 'Inter'; src: url(../fonts/pond/inter.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Hanken Grotesk'; src: url(../fonts/pond/hanken.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Fredoka'; src: url(../fonts/pond/fredoka.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Jost'; src: url(../fonts/pond/jost.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Unbounded'; src: url(../fonts/pond/unbounded.woff2) format('woff2'); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: 'Outfit'; src: url(../fonts/pond/outfit.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Josefin Sans'; src: url(../fonts/pond/josefin.woff2) format('woff2'); font-weight: 100 700; font-display: swap; }
+@font-face { font-family: 'Bodoni Moda'; src: url(../fonts/pond/bodoni.woff2) format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'Bodoni Moda'; src: url(../fonts/pond/bodoni-italic.woff2) format('woff2'); font-weight: 400 900; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Newsreader'; src: url(../fonts/pond/newsreader.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Newsreader'; src: url(../fonts/pond/newsreader-italic.woff2) format('woff2'); font-weight: 200 800; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Oswald'; src: url(../fonts/pond/oswald.woff2) format('woff2'); font-weight: 200 700; font-display: swap; }
+@font-face { font-family: 'Limelight'; src: url(../fonts/pond/limelight.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Archivo Black'; src: url(../fonts/pond/archivo-black.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Comic Neue'; src: url(../fonts/pond/comic.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Comic Neue'; src: url(../fonts/pond/comic-bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Anton'; src: url(../fonts/pond/anton.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Federo'; src: url(../fonts/pond/federo.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Courier Prime'; src: url(../fonts/pond/courier-prime.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Courier Prime'; src: url(../fonts/pond/courier-prime-bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'VT323'; src: url(../fonts/pond/vt323.woff2) format('woff2'); font-weight: 400; font-display: swap; }

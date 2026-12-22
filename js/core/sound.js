@@ -53,3 +53,18 @@ export function play(name) {
   if (ready()) SOUNDS[name]?.();
 }
 export const alertSound = () => play(get('alert'));
+
+// Plays a list of notes: [frequency or 'drum' or 'hat', start, length, volume]. Returns a way to stop it.
+export function tune(notes, { type = 'square', vol = .12 } = {}) {
+  if (!ready()) return () => {};
+  const main = out, bus = ctx.createGain();
+  bus.connect(main);
+  out = bus;
+  for (const [f, at, len, v = 1] of notes) {
+    if (f === 'drum') tone(150, at, len || .12, { to: 45, vol: vol * 3 * v });
+    else if (f === 'hat') noise(at, len || .05, vol * 1.6 * v);
+    else tone(f, at, len, { type, vol: vol * v });
+  }
+  out = main;
+  return () => { bus.gain.value = 0; bus.disconnect(); };
+}

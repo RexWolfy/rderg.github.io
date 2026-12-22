@@ -41,6 +41,8 @@ const ART = {
   logo, folder,
   files: tile('#63c1ff', '#1458dd', `<rect x="18" y="12" width="28" height="22" rx="6" fill="url(#mist)"/><rect x="14.5" y="18.5" width="35" height="24" rx="7" fill="url(#mist)" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>
 <g filter="url(#lift)"><path d="M11 33a5 5 0 0 1 5-5h32a5 5 0 0 1 5 5v11.5a7.5 7.5 0 0 1-7.5 7.5h-27a7.5 7.5 0 0 1-7.5-7.5z" fill="url(#glass)"/></g><rect x="25" y="36.5" width="14" height="5.5" rx="2.75" fill="#1f6fe0"/>`),
+  paddle: tile('#6fe9d2', '#0a78b4', `<g fill="none" stroke="#fff" stroke-linecap="round"><ellipse cx="29" cy="43" rx="17" ry="7" stroke-width="2" stroke-opacity=".5"/><ellipse cx="29" cy="43" rx="10" ry="3.8" stroke-width="2.2" stroke-opacity=".8"/></g>
+<g transform="rotate(38 32 32)" filter="url(#lift)"><rect x="29.8" y="11" width="4.4" height="26" rx="2.2" fill="#ffd9a0"/><rect x="26" y="8.5" width="12" height="4.6" rx="2.3" fill="#ff8a3d"/><path d="M32 33c8 0 8.5 21 0 21s-8-21 0-21z" fill="url(#glass)"/></g>`),
   scribble: tile('#ffd75e', '#ff7a3d', `<g filter="url(#lift)"><rect x="13" y="12" width="33" height="40" rx="7" fill="url(#glass)"/></g>
 <g fill="none" stroke="#f0702c" stroke-width="2.6" stroke-linecap="round"><path d="M19 22q3-4.5 6 0t6 0 6 0"/><path d="M19 31q3-4.5 6 0t6 0"/><path d="M19 40q3-4.5 6 0"/></g>
 <g transform="rotate(40 42 36)" filter="url(#lift)"><path d="M37.5 16a4.5 4.5 0 0 1 9 0v25l-3.2 8.2a1.4 1.4 0 0 1-2.6 0L37.5 41z" fill="#3c6df0"/><path d="M37.5 41h9l-3.2 8.2a1.4 1.4 0 0 1-2.6 0z" fill="#dbe7ff"/><path d="M39.7 17v23" stroke="#fff" stroke-opacity=".6" stroke-width="1.5" stroke-linecap="round"/><path d="M37.5 20.5h9" stroke="#fff" stroke-opacity=".55" stroke-width="1.6"/></g>`),
@@ -57,6 +59,7 @@ const ART = {
   code: paper(`<path d="M27 29l-7 7.5 7 7.5M37 29l7 7.5-7 7.5" fill="none" stroke="#7a5be0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`),
   'p-appearance': badge('#8a7bff', '#4b3fd0', `<circle cx="32" cy="32" r="14.5" stroke-width="3.5" fill="none"/><path d="M32 17.5a14.5 14.5 0 0 1 0 29z"/>`),
   'p-wallpaper': badge('#4fd0f0', '#1187c9', `<rect x="14.5" y="17.5" width="35" height="29" rx="6" fill="none" stroke-width="3.5"/><circle cx="40.5" cy="26.5" r="3.2"/><path d="M17 43l9.5-11 7 7.5 4-3.5 9 7.5q-1 1.5-4 1.5H21q-3 0-4-2z"/>`),
+  'p-internet': badge('#5fdcc4', '#0b87a8', `<path d="M14.5 37q4.4-5 8.8 0t8.8 0 8.8 0 8.8 0M14.5 46q4.4-5 8.8 0t8.8 0 8.8 0 8.8 0" fill="none" stroke-width="3.5"/><circle cx="32" cy="22" r="5.5"/>`),
   'p-dock': badge('#56627a', '#1f2636', `<rect x="12.5" y="17" width="39" height="30" rx="7" fill="none" stroke-width="3.5"/><rect x="19" y="36.5" width="26" height="5.5" rx="2.7"/>`),
   'p-saver': badge('#5b7cff', '#2b2f9e', `<circle cx="25" cy="36" r="9.5" fill="none" stroke-width="3.5"/><circle cx="42" cy="24" r="5.5" fill="none" stroke-width="3.2"/><circle cx="43" cy="42" r="3"/>`),
   'p-sound': badge('#ff7d9c', '#e0315f', `<path d="M14 27.5h7l9.5-8.5v26L21 36.5h-7z" stroke-width="3"/><path d="M37 25.5q5 6.5 0 13M42.5 20.5q9 11.5 0 23" fill="none" stroke-width="3.5"/>`),
@@ -89,6 +92,7 @@ const GLYPHS = {
   icons: 'M2.5 2.5h4v4h-4zM9.5 2.5h4v4h-4zM2.5 9.5h4v4h-4zM9.5 9.5h4v4h-4z', list: 'M2.5 4h11M2.5 8h11M2.5 12h11',
   newFolder: 'M7.5 13H3.2A1.7 1.7 0 0 1 1.5 11.3V4.2A1.7 1.7 0 0 1 3.2 2.5H6l1.6 1.8h5.2A1.7 1.7 0 0 1 14.5 6v2M12 10v5M9.5 12.5h5',
   search: 'M7 2.5a4.5 4.5 0 1 1 0 9a4.5 4.5 0 0 1 0-9zM10.4 10.4l3.3 3.3',
+  star: 'M8 1.9l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.7l-3.8 2 .7-4.3-3.1-3 4.3-.6z', home: 'M2.5 7.5L8 2.7l5.5 4.8M4 6.7v6.6h8V6.7',
   close: 'M5 5l6 6M11 5l-6 6', min: 'M4.5 8h7', zoom: 'M8 4.5v7M4.5 8h7', more: 'M3 8h.01M8 8h.01M13 8h.01',
   quiet: 'M2 6.2h2.3L7.7 3v10L4.3 9.8H2zM10.5 6.5q1.3 1.5 0 3M12.7 4.5q3 3.5 0 7', silent: 'M2 6.2h2.3L7.7 3v10L4.3 9.8H2zM10.8 6.2l3.6 3.6M14.4 6.2l-3.6 3.6',
 };

@@ -11,6 +11,7 @@ export const DEFAULTS = {
   bootScreen: true, bootChime: false, reopen: true,
   userName: 'Guest', avatar: 'drop',
   textScale: 1, reduceMotion: false, solid: false, contrast: false,
+  homePage: 'dredge.pond/', popups: true,
   iconPos: {}, showHidden: false,
 };
 

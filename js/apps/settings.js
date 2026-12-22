@@ -9,6 +9,7 @@ import { ALERTS, play } from '../core/sound.js';
 import { button, item, check, slider, select, radios, segments, dialog, confirmBox } from '../core/ui.js';
 import { emptyTrash } from '../core/fileview.js';
 import * as fs from '../core/fs.js';
+import { visited, forget, SITES } from './paddle.js';
 
 const note = t => h('p', { class: 'note' }, t);
 // A titled card of lines. Anything after the lines that isn't in the card, such as a note, goes under it.
@@ -63,6 +64,11 @@ const PANES = {
       card(null, [wide(c), item('Saver', h('div', { class: 'line-up' }, select('Saver', get('saver'), Object.entries(SAVERS).map(([k, v]) => [k, v[0]]), v => { set('saver', v); stop(); stop = runSaver(c, v); }), button('Try it', () => startSaver()))),
         item('Start after', select('Start after', get('saverWait'), [[1, '1 minute'], [5, '5 minutes'], [10, '10 minutes'], [30, '30 minutes'], [0, 'Never']], v => set('saverWait', +v)))])];
   }],
+
+  internet: ['Internet', 'p-internet', pane => [
+    card(null, [item('Home page', select('Home page', get('homePage'), SITES.map(s => [s.host + '/', s.name]), v => set('homePage', v)), 'The first page Paddle opens'), toggle('Let websites open pop-ups', 'popups')]),
+    card(null, item('History', button('Forget everywhere I went', () => { forget(); pane.redraw(); }, { disabled: !visited().length }), visited().length ? `${visited().length} ${visited().length === 1 ? 'page' : 'pages'}` : 'Nowhere yet')),
+    note('This machine isn’t on the real internet. It is on the Pond, which is smaller and has more ducks.')]],
 
   sound: ['Sound', 'p-sound', () => [
     card(null, [item('Volume', slider('Volume', get('volume'), 0, 1, .05, v => { set('volume', v); play(get('alert')); }, ['Quiet', 'Loud'])), toggle('Mute', 'mute'), toggle('Sounds for windows, menus and the Trash', 'uiSounds')]),
@@ -128,7 +134,7 @@ const PANES = {
   }],
 };
 // The account comes first, on its own, above these.
-const GROUPS = [['Personal', ['appearance', 'wallpaper', 'dock', 'saver']], ['Machine', ['sound', 'pointer', 'time', 'startup']], ['You', ['access', 'storage']]];
+const GROUPS = [['Personal', ['appearance', 'wallpaper', 'dock', 'saver']], ['Machine', ['internet', 'sound', 'pointer', 'time', 'startup']], ['You', ['access', 'storage']]];
 const ORDER = ['account', ...GROUPS.flatMap(g => g[1])];
 
 // Shrinks a photo so it fits in the browser's storage.

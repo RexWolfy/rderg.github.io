@@ -81,6 +81,12 @@
 [data-phone] .keys { display: flex; flex: none; gap: 6px; padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); }
 [data-phone] .keys button { flex: 1 1 auto; min-height: 42px; text-align: center; border-radius: 14px; color: #fff; background: var(--fill); box-shadow: inset 0 1px rgba(255, 255, 255, .2); }
 
+/* Paddle: the address stays at the top, the buttons sit under your thumb */
+[data-phone] [data-app=paddle] .lead { flex: 1; } [data-phone] .address-box { height: 44px; } [data-phone] .address { font-size: 16px; padding: 0 12px; }
+[data-phone] .view { inset: var(--head) 0 calc(60px + env(safe-area-inset-bottom)); border-radius: 0; }
+[data-phone] [data-app=paddle] :is(.nav, .tail) { position: absolute; top: calc(var(--vh, 100vh) - 52px - env(safe-area-inset-bottom)); }
+[data-phone] [data-app=paddle] .nav { left: 12px; } [data-phone] [data-app=paddle] .tail { right: 12px; }
+
 /* Settings: the list fills the screen, then opens into a section */
 [data-phone] [data-app=settings] .side { inset: 0; width: auto; background: none; box-shadow: none; border-radius: 0; }
 [data-phone] [data-app=settings] .side::after { display: none; }
