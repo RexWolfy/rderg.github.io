@@ -13,6 +13,9 @@ import { front, cycle, windows, launch, restoreSession, tidy } from './core/wm.j
 import './apps/files.js';
 import './apps/paddle.js';
 import './apps/arcade.js';
+import './apps/deepend.js';
+import './apps/dabble.js';
+import './apps/ditty.js';
 import './apps/scribble.js';
 import './apps/terminal.js';
 import './apps/settings.js';

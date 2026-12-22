@@ -198,4 +198,6 @@ export function size(path, node = need(path)) {
   for (const k of node.kids.values()) n += size('', k);
   return n;
 }
+// Pictures are stored as data addresses, and tunes by their ending.
+export const kind = (path, node = stat(path)) => !node || node.dir || node.app ? null : node.text.startsWith('data:image/') ? 'picture' : /\.tune$/i.test(path) ? 'tune' : 'text';
 export const nice = p => p === HOME ? '~' : p.startsWith(HOME + '/') ? '~' + p.slice(HOME.length) : p;

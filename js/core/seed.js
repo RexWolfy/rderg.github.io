@@ -12,6 +12,8 @@ A few places to start:
   - The magnifying glass at the top finds apps, settings and files.
   - Paddle goes on the internet. Ours is called the Pond, and it has fourteen websites. We are very proud.
   - The Arcade has five games. Two of them have a new puzzle every day.
+  - Paint something in Dabble and make it your wallpaper, or write a tune in Ditty. Both save into your files.
+  - The Deep End is a casino. It only takes pebbles, and the pebbles are free.
   - Files you make in Scribble show up in Terminal, and the other way round.
   - Threw the wrong thing away? Open the Trash and put it back.
 
@@ -82,7 +84,8 @@ rderg
 const app = id => ({ app: id });
 export const systemSeed = () => ({
   Applications: {
-    'Files.app': app('files'), 'Paddle.app': app('paddle'), 'Arcade.app': app('arcade'), 'Scribble.app': app('scribble'),
+    'Files.app': app('files'), 'Paddle.app': app('paddle'), 'Arcade.app': app('arcade'), 'The Deep End.app': app('deepend'),
+    'Dabble.app': app('dabble'), 'Ditty.app': app('ditty'), 'Scribble.app': app('scribble'),
     'Terminal.app': app('terminal'), 'Settings.app': app('settings'),
     Games: { 'Skim.app': app('skim'), 'Moths.app': app('moths'), 'Meniscus.app': app('meniscus'), 'Lilypads.app': app('lilypads'), 'Tidewater.app': app('tidewater') },
   },

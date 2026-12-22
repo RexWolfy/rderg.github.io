@@ -5,11 +5,14 @@ import { get, set } from './settings.js';
 import { workArea, launch, goHome } from './wm.js';
 
 
+// A phone's Dock is short, so these sit on its home screen.
+const HOME_APPS = ['Scribble', 'Dabble', 'Ditty', 'The Deep End'];
+
 export function startDesktop() {
   const host = document.getElementById('desktop');
   const area = new FileArea({
     path: fs.DESKTOP, mode: 'desktop',
-    extra: () => [{ name: '/', label: 'rderg HD', path: '/', node: fs.stat('/') }],
+    extra: () => [{ name: '/', label: 'rderg HD', path: '/', node: fs.stat('/') }, ...(isPhone() ? HOME_APPS.map(n => ({ name: n + '.app', path: `/Applications/${n}.app`, node: fs.stat(`/Applications/${n}.app`) })) : [])],
     moreMenu: () => ['-',
       { label: 'Tidy Up Icons', action: () => { set('iconPos', {}); area.arrange(); } }, '-',
       { label: 'Change Wallpaper…', action: () => launch('settings', { pane: 'wallpaper' }) },
@@ -54,7 +57,7 @@ export function startDesktop() {
   host.addEventListener('pointerdown', e => { if (!isPhone() && !e.target.closest('input')) goHome(); });
   addEventListener('resize', area.arrange);
   on('dock', area.arrange);
-  on('phone', area.arrange);
+  on('phone', () => area.render());
   on('setting', k => { if (['dockPos', 'dockSize', 'dockHide', 'textScale'].includes(k)) requestAnimationFrame(area.arrange); });
   area.arrange();
   return area;

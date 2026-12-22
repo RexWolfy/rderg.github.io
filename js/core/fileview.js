@@ -12,7 +12,7 @@ export function openPath(path) {
   if (!n) return dialog({ title: 'That file is gone', text: path });
   if (n.app) return launch(n.app);
   if (n.dir) return launch('files', { path });
-  return launch('scribble', { path });
+  return launch({ picture: 'dabble', tune: 'ditty' }[fs.kind(path, n)] || 'scribble', { path });
 }
 export const attempt = fn => { try { return fn(); } catch (e) { if (!(e instanceof fs.FsError)) throw e; complain(e); return undefined; } };
 export const showName = item => item.node.app ? item.name.replace(/\.app$/, '') : item.name;
@@ -47,7 +47,7 @@ export function paste(folder) {
 }
 export function info(path) {
   const n = fs.stat(path);
-  const kind = n.app ? 'Application' : n.dir ? 'Folder' : 'Text file';
+  const kind = n.app ? 'Application' : n.dir ? 'Folder' : { picture: 'Picture', tune: 'Tune' }[fs.kind(path, n)] || 'Text file';
   const rows = [['Kind', kind], ['Where', fs.nice(fs.parent(path))], ['Size', bytes(fs.size(path))], ['Changed', new Date(n.time).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })],
     ['You can', fs.writable(path) ? 'Read and change it' : 'Only read it'], n.from && ['Came from', fs.nice(fs.parent(n.from))]].filter(Boolean);
   dialog({ title: fs.base(path), art: iconFor(path, n), sound: false, body: h('dl', { class: 'info' }, rows.map(([a, b]) => [h('dt', null, a), h('dd', null, b)])) });

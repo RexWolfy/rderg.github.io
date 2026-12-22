@@ -1,5 +1,6 @@
 // All sounds are made on the spot with Web Audio. There are no audio files.
 import { get } from './settings.js';
+import { on } from './util.js';
 
 let ctx, out;
 function ready() {
@@ -12,6 +13,12 @@ function ready() {
     return true;
   } catch { return false; }
 }
+// For Ditty, which keeps going while the sound is off, so you can still see it play.
+export function audio() {
+  if (!ready()) { const k = get('mute'); try { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); if (!out) { out = ctx.createGain(); out.connect(ctx.destination); } out.gain.value = k ? 0 : get('volume') * .5; } catch { return null; } }
+  return { ctx, out };
+}
+on('setting', k => { if (out && (k === 'mute' || k === 'volume')) out.gain.value = get('mute') ? 0 : get('volume') * .5; });
 function tone(freq, at, len, { to = freq, type = 'sine', vol = 0.5 } = {}) {
   const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type;
