@@ -10,7 +10,7 @@ import { play, tune } from '../core/sound.js';
 import { SITES, siteAt, address, urlOf, search } from '../sites/index.js';
 
 const sheets = {};
-const sheet = name => sheets[name] ||= fetch(new URL(`../../css/sites/${name}.css`, import.meta.url)).then(r => { if (!r.ok) throw Error(name); return r.text(); })
+const sheet = name => sheets[name] ||= fetch(new URL(`../../css/sites/${name}.css`, import.meta.url), { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error(name); return r.text(); })
   .then(t => { const s = new CSSStyleSheet(); s.replaceSync(t); return s; }).catch(e => { delete sheets[name]; throw e; });
 
 export const visited = () => store.get('visited', []);

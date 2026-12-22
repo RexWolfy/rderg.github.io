@@ -36,6 +36,9 @@ startPower();
 desktop.arrange();
 startDuck();
 startLamp();
+// It's up, so the loading sign in index.html can go.
+document.getElementById('starting')?.remove();
+try { sessionStorage.removeItem('rdergos-again'); } catch {}
 
 addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === 'KeyK' && !document.querySelector('.dialog-shade, .boot, .off, .saver')) { e.preventDefault(); return toggleSearch(); }
