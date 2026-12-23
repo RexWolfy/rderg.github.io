@@ -16,7 +16,7 @@
 [data-phone] .shelf { border-radius: 30px; }
 [data-phone] .tiles { width: 100%; align-items: center; justify-content: space-around; padding: 0 9px; }
 [data-phone] :is(.tip, .divider) { display: none; }
-[data-phone] .tile { height: calc(var(--w) + 4px); }
+[data-phone] .tile { height: calc(var(--tile) + 4px); } [data-phone] .art { bottom: 2px; }
 
 /* Windows */
 [data-phone] #windows { z-index: 45; }

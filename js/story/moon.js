@@ -51,7 +51,7 @@ async function judge(src) {
 }
 export async function findMoon() {
   const folder = fs.HOME + '/Pictures', pics = [];
-  const walk = d => { for (const i of fs.list(d)) i.node.dir ? walk(i.path) : fs.kind(i.path, i.node) === 'picture' && pics.push(i.node); };
+  const walk = d => { for (const i of fs.list(d)) i.node.dir ? walk(i.path) : !i.node.ours && fs.kind(i.path, i.node) === 'picture' && pics.push(i.node); };
   if (fs.isDir(folder)) walk(folder);
   if (!pics.length) return { say: W.moth.none };
   let first;

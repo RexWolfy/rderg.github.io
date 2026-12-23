@@ -3,6 +3,7 @@ import { get, set, calm } from './settings.js';
 import * as fs from './fs.js';
 import { icon } from './icons.js';
 import { lens } from './lens.js';
+import { swell } from './swell.js';
 import { apps, windows, windowsOf, windowKey, launch, setDockProbe, quit, front, tidy } from './wm.js';
 import { popup } from './ui.js';
 import { emptyTrash } from './fileview.js';
@@ -22,12 +23,19 @@ export function startDock() {
   const upright = () => !isPhone() && ['left', 'right'].includes(get('dockPos'));
   let size = 52;
   const tile = (name, art, props, act, menu) => {
-    const el = h('button', { class: 'tile', 'aria-label': name, ...props, onclick: () => act(el) }, icon(art), h('span', { class: 'tip' }, name), h('i', { class: 'lamp' }));
+    const el = h('button', { class: 'tile', 'aria-label': name, ...props, onclick: () => act(el) }, h('span', { class: 'art' }, icon(art)), h('span', { class: 'tip' }, name), h('i', { class: 'lamp' }));
     onContext(el, e => { hush(); popup(menu(), e.clientX, e.clientY, { title: name }); });
     return el;
   };
   const hush = () => dock.classList.remove('awake');
   const dockMenu = () => ['-', ...Object.entries(POSITIONS).map(([k, v]) => ({ label: 'Dock on the ' + v.toLowerCase(), checked: get('dockPos') === k, action: () => set('dockPos', k) }))];
+
+  const zoom = () => isPhone() ? 1 : get('dockZoom');
+  const mag = swell({
+    dock, shelf, tiles, calm, zoom, size: () => size,
+    axis: () => [upright(), { bottom: -1, right: -1, top: 1, left: 1 }[get('dockPos')]],
+    room: () => { const r = dock.getBoundingClientRect(); return (upright() ? Math.min(r.top - document.getElementById('menubar').offsetHeight, innerHeight - r.bottom) : Math.min(r.left, innerWidth - r.right)) - 6; },
+  });
 
   let shape = '';
   function render() {
@@ -65,27 +73,14 @@ export function startDock() {
     const room = (upright() ? innerHeight - document.getElementById('menubar').offsetHeight : innerWidth) - 80;
     size = isPhone() ? clamp((innerWidth - 72) / n, 44, 60) : clamp(Math.min(get('dockSize'), room / n - 7), 22, 96);
     dock.style.setProperty('--tile', size + 'px');
-    tiles.querySelectorAll('.tile').forEach(t => t.style.removeProperty('--s'));
+    dock.style.setProperty('--zoom', zoom());
+    mag.fresh();
     emit('dock');
   }
   setDockProbe(() => size + 38); // the shelf, and the gap on either side of it
 
-  // Tiles near the pointer swell.
-  let mids = null;
-  dock.addEventListener('pointermove', e => {
-    if (e.pointerType === 'touch' || isPhone() || get('dockZoom') <= 1) return;
-    const up = upright(), all = [...tiles.children];
-    mids ||= all.map(t => { const r = t.getBoundingClientRect(); return up ? r.y + r.height / 2 : r.x + r.width / 2; });
-    if (mids.length !== all.length) return void (mids = null);
-    const at = up ? e.clientY : e.clientX;
-    dock.classList.add('swell');
-    all.forEach((t, i) => {
-      const d = Math.abs(at - mids[i]) / (size * 2.4);
-      t.style.setProperty('--s', d < 1 ? 1 + (get('dockZoom') - 1) * (Math.cos(d * Math.PI) + 1) / 2 : 1);
-    });
-  });
-  const rest = () => { mids = null; dock.classList.remove('swell'); [...tiles.children].forEach(t => t.style.removeProperty('--s')); };
-  dock.addEventListener('pointerleave', () => { rest(); hush(); });
+  dock.addEventListener('pointermove', e => { if (e.pointerType !== 'touch' && !isPhone()) mag.over(upright() ? e.clientY : e.clientX); });
+  dock.addEventListener('pointerleave', () => { mag.rest(); hush(); });
   edge.addEventListener('pointerenter', () => dock.classList.add('awake'));
   dock.addEventListener('pointerenter', () => dock.classList.add('awake'));
   dock.addEventListener('focusin', () => { if (dock.querySelector(':focus-visible')) dock.classList.add('awake'); });
@@ -94,8 +89,8 @@ export function startDock() {
 
   on('windows', render);
   on('fs', render);
-  on('phone', () => { shape = ''; render(); tidy(); });
-  on('setting', k => { if (k.startsWith('dock')) { rest(); layout(); tidy(); } });
-  addEventListener('resize', () => { rest(); layout(); });
+  on('phone', () => { mag.stop(); shape = ''; render(); tidy(); });
+  on('setting', k => { if (k.startsWith('dock')) { mag.stop(); layout(); tidy(); } });
+  addEventListener('resize', () => { mag.stop(); layout(); });
   render();
 }

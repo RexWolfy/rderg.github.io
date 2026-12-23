@@ -75,7 +75,7 @@ function expand(t, cwd) {
 export function makeShell(io) {
   const sh = {
     cwd: fs.HOME, prev: fs.HOME, history: [], io,
-    get env() { return { HOME: fs.HOME, USER: user(), PWD: sh.cwd, SHELL: 'rsh', '?': String(sh.status) }; },
+    get env() { return { HOME: fs.HOME, USER: user(), PWD: sh.cwd, SHELL: 'rsh', '?': String(sh.status), ...Object.fromEntries((sh.words || []).map((w, i) => [i + 1, w])) }; },
     status: 0,
     path: p => fs.resolve(p, sh.cwd),
     // Runs one line. Text goes out through io.print. Most commands finish at once; `fetch` takes a moment.
@@ -264,6 +264,13 @@ export const commands = {
     if (Math.abs(b - a) > 2000) boom('That is more numbers than I am willing to say');
     return Array.from({ length: Math.abs(b - a) + 1 }, (_, i) => a + Math.sign(b - a) * i).join('\n');
   }),
+  run: def('Text', 'run <file> [words]', 'Do every line in a file, such as ~/Programs/hello.sh', async ({ args, sh }) => {
+    const [name, ...rest] = some(args, 'file'), lines = linesOf(words(name, sh));
+    if (sh.deep > 4) boom('That file runs itself. I have stopped it for its own good');
+    const before = sh.words;
+    sh.deep = (sh.deep || 0) + 1; sh.words = rest;
+    try { for (const l of lines) if (l.trim() && !/^\s*exit\b/.test(l)) await sh.run(l); } finally { sh.deep--; sh.words = before; }
+  }),
   calc: def('Text', 'calc <sum>', 'Do a sum, such as calc “(2 + 3) * 4”', ({ args, text }) => sum(args.join(' ') || text || boom('Give me a sum'))),
 
   rdrg: def('Company', 'rdrg [question]', 'Talk to rdrg, an assistant. Add -p for one plain answer', async ({ args, text, sh, tty }) => {
@@ -365,10 +372,7 @@ export const commands = {
   exit: def('This computer', 'exit', 'Close Terminal', ({ sh }) => { sh.io.exit(); }),
   uname: def(null, 'uname', 'The system name', ({ args }) => args[0] === '-a' ? 'rdergOS 1.0 Lagoon 23 Nov 2026' : 'rdergOS'),
   man: def(null, 'man <command>', 'Same as help', o => commands.help.run(o)),
-  sh: def(null, 'sh <file>', 'Run every line of a file', async ({ args, sh }) => {
-    if ((sh.deep = (sh.deep || 0) + 1) > 5) { sh.deep = 0; boom('That file runs itself. I have stopped it for its own good'); }
-    try { for (const l of linesOf(fs.read(sh.path(some(args, 'file')[0])))) await sh.run(l); } finally { sh.deep = Math.max(0, sh.deep - 1); }
-  }),
+  sh: def(null, 'sh <file>', 'Same as run', o => commands.run.run(o)),
   true: def(null, 'true', 'Succeed at nothing', () => {}),
   false: def(null, 'false', 'Fail at nothing', () => false),
   sudo: def(null, 'sudo <command>', 'Ask nicely', () => boom('You are a guest here. rderg has the only key.')),

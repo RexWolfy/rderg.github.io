@@ -15,7 +15,7 @@ const first = new Set();
 (function walk(f) {
   if (first.has(f)) return;
   first.add(f);
-  for (const m of read(f).matchAll(/^(?:import|export)\b[^;'"]*?(?:from\s*)?['"](\.[^'"]+)['"]/gm)) walk(posix.join(posix.dirname(f), m[1]));
+  for (const m of read(f).matchAll(/^(?:import|export)\b[^;'"]*?(?:from\s*)?['"](\.\.?\/[^'"]+)['"]/gm)) walk(posix.join(posix.dirname(f), m[1]));
 })('js/main.js');
 
 const now = read('index.html');

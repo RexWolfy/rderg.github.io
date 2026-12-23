@@ -1,7 +1,7 @@
 // The one file system. Files, the desktop, Scribble and Terminal all use it.
 // /Applications and /System are rebuilt on every start; /Users and /tmp are kept.
 import { store, emit } from './util.js';
-import { homeSeed, systemSeed } from './seed.js';
+import { homeSeed, moreHome, systemSeed, neighbours, tmpSeed, folder, Leaf } from './seed.js';
 
 export const HOME = '/Users/guest';
 export const DESKTOP = HOME + '/Desktop';
@@ -14,22 +14,32 @@ const now = () => Date.now();
 const dir = (time = now()) => ({ dir: true, time, kids: new Map() });
 const file = (text = '', time = now(), extra) => ({ dir: false, time, text, ...extra });
 
-// A seed is a plain object: strings are files, objects are folders.
+// A seed is a plain object: strings and Leaf are files, other objects are folders. `ours` stays until somebody changes the file.
 const SEED_TIME = new Date(2026, 10, 23, 21, 4).getTime();
+const sprout = v => v instanceof Leaf ? file(v.text, v.time, { ours: true, ...(v.from && { from: v.from }) }) : file(v.app ? '' : v, SEED_TIME, v.app ? { app: v.app } : { ours: true });
 function plant(seed) {
-  const d = dir(SEED_TIME);
-  for (const [name, v] of Object.entries(seed)) {
-    d.kids.set(name, typeof v === 'string' ? file(v, SEED_TIME) : v.app ? file('', SEED_TIME, { app: v.app }) : plant(v));
-  }
+  const d = dir(0);
+  for (const [name, v] of Object.entries(seed)) d.kids.set(name, folder(v) ? plant(v) : sprout(v));
+  d.time = Math.max(...[...d.kids.values()].map(n => n.time), 0) || SEED_TIME;
   return d;
 }
+// Adds files to a disk that somebody already uses. Nothing that is there is touched.
+function graft(d, seed) {
+  for (const [name, v] of Object.entries(seed)) {
+    const old = d.kids.get(name);
+    if (!old) d.kids.set(name, folder(v) ? plant(v) : sprout(v));
+    else if (old.dir && folder(v)) graft(old, v);
+  }
+}
+const PLANTED = 2; // goes up when moreHome() gets files that people with a disk should be given
 const pack = n => n.dir
   ? { d: [...n.kids].map(([k, v]) => [k, pack(v)]), t: n.time, f: n.from }
-  : { x: n.text, t: n.time, f: n.from, a: n.app };
+  : { x: n.text, t: n.time, f: n.from, a: n.app, o: n.ours ? 1 : undefined };
 const unpack = p => {
   const n = p.d ? { dir: true, time: p.t, kids: new Map(p.d.map(([k, v]) => [k, unpack(v)])) } : file(p.x || '', p.t);
   if (p.f) n.from = p.f;
   if (p.a) n.app = p.a;
+  if (p.o) n.ours = true;
   return n;
 };
 
@@ -40,14 +50,25 @@ function load() {
   let users, tmp;
   const saved = store.get('disk', null);
   try { if (saved) { users = unpack(saved.users); tmp = unpack(saved.tmp); } } catch { users = null; }
-  root.kids.set('Users', users || plant({ guest: homeSeed() }));
-  root.kids.set('tmp', tmp || dir());
+  // Everybody else's folder is read-only, so only the guest's is kept.
+  root.kids.set('Users', plant({ guest: users ? {} : homeSeed(), ...neighbours() }));
+  if (users?.kids.get('guest')?.dir) root.kids.get('Users').kids.set('guest', users.kids.get('guest'));
+  root.kids.set('tmp', tmp || plant(tmpSeed()));
+  return !!users;
 }
-load();
+const save = () => {
+  const users = root.kids.get('Users');
+  return store.set('disk', { users: pack({ ...users, kids: new Map([['guest', users.kids.get('guest')]]) }), tmp: pack(root.kids.get('tmp')) });
+};
+const used = load();
+if (store.get('planted', 1) < PLANTED) {
+  if (used) { graft(stat(HOME), moreHome()); save(); }
+  store.set('planted', PLANTED);
+}
 
 let warned = false;
 function changed() {
-  const ok = store.set('disk', { users: pack(root.kids.get('Users')), tmp: pack(root.kids.get('tmp')) });
+  const ok = save();
   if (!ok && !warned) { warned = true; emit('disk-full'); }
   if (ok) warned = false;
   emit('fs');
@@ -114,7 +135,7 @@ export function write(path, text, append = false) {
   const n = stat(path);
   if (n?.dir) fail(path, 'Is a directory');
   const d = parentOf(path);
-  if (n) { n.text = append ? n.text + text : text; n.time = now(); delete n.app; }
+  if (n) { n.text = append ? n.text + text : text; n.time = now(); delete n.app; delete n.ours; }
   else d.kids.set(base(path), file(text));
   changed();
 }

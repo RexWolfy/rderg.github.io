@@ -8,12 +8,12 @@
 <meta name="theme-color" content="#7fd0ff">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/open-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/system.css?v=371b201c">
+<link rel="stylesheet" href="css/system.css?v=a03720fc">
 <link rel="stylesheet" href="css/apps.css?v=8ab76a4f">
 <link rel="stylesheet" href="css/games.css?v=349a6c9f">
 <link rel="stylesheet" href="css/toys.css?v=24f58fe5">
 <link rel="stylesheet" href="css/pond-fonts.css?v=d328de41">
-<link rel="stylesheet" href="css/phone.css?v=d29d2bf4">
+<link rel="stylesheet" href="css/phone.css?v=96f80ae4">
 <!-- The part below is written by tools/stamp.mjs. -->
 <!-- stamp -->
 <script type="importmap">
@@ -35,23 +35,24 @@
   "./js/casino/drop-rules.js": "./js/casino/drop-rules.js?v=a20ea01a",
   "./js/casino/drop.js": "./js/casino/drop.js?v=91ce8395",
   "./js/casino/scene.js": "./js/casino/scene.js?v=956869fb",
-  "./js/core/chatter.js": "./js/core/chatter.js?v=dc722c37",
+  "./js/core/chatter.js": "./js/core/chatter.js?v=dec2d6ac",
   "./js/core/desktop.js": "./js/core/desktop.js?v=bc928c0f",
-  "./js/core/dock.js": "./js/core/dock.js?v=7df01cd2",
+  "./js/core/dock.js": "./js/core/dock.js?v=73153425",
   "./js/core/duck.js": "./js/core/duck.js?v=f16336bc",
   "./js/core/fileview.js": "./js/core/fileview.js?v=3ce645f4",
-  "./js/core/fs.js": "./js/core/fs.js?v=4ed3b0d7",
+  "./js/core/fs.js": "./js/core/fs.js?v=d8adf098",
   "./js/core/icons.js": "./js/core/icons.js?v=d04549d3",
-  "./js/core/lens.js": "./js/core/lens.js?v=29c8d19c",
+  "./js/core/lens.js": "./js/core/lens.js?v=bffefb47",
   "./js/core/menubar.js": "./js/core/menubar.js?v=213e19e4",
   "./js/core/power.js": "./js/core/power.js?v=77638b22",
   "./js/core/save.js": "./js/core/save.js?v=fef6e18a",
   "./js/core/saver.js": "./js/core/saver.js?v=041d40e5",
   "./js/core/search.js": "./js/core/search.js?v=5547afd1",
-  "./js/core/seed.js": "./js/core/seed.js?v=1f683b4e",
+  "./js/core/seed.js": "./js/core/seed.js?v=73c8ef49",
   "./js/core/settings.js": "./js/core/settings.js?v=d0d2f259",
-  "./js/core/shell.js": "./js/core/shell.js?v=36c565f9",
+  "./js/core/shell.js": "./js/core/shell.js?v=c4f17a50",
   "./js/core/sound.js": "./js/core/sound.js?v=395116f1",
+  "./js/core/swell.js": "./js/core/swell.js?v=ae3934dd",
   "./js/core/things.js": "./js/core/things.js?v=7feb0092",
   "./js/core/ui.js": "./js/core/ui.js?v=d0e77e86",
   "./js/core/util.js": "./js/core/util.js?v=81d3cd4b",
@@ -87,6 +88,13 @@
   "./js/rdrg/screen.js": "./js/rdrg/screen.js?v=44d5e8dd",
   "./js/rdrg/small.js": "./js/rdrg/small.js?v=4ba546ed",
   "./js/rdrg/talk.js": "./js/rdrg/talk.js?v=cc291ebd",
+  "./js/seed/cave.js": "./js/seed/cave.js?v=d9852433",
+  "./js/seed/home.js": "./js/seed/home.js?v=7959f07d",
+  "./js/seed/leaf.js": "./js/seed/leaf.js?v=b18f1be2",
+  "./js/seed/neighbours.js": "./js/seed/neighbours.js?v=a7ecd9bc",
+  "./js/seed/pictures.js": "./js/seed/pictures.js?v=388e7aaa",
+  "./js/seed/system.js": "./js/seed/system.js?v=b7526217",
+  "./js/seed/tunes.js": "./js/seed/tunes.js?v=a62504c4",
   "./js/sites/brick.js": "./js/sites/brick.js?v=6ec3dfb2",
   "./js/sites/damptowels.js": "./js/sites/damptowels.js?v=873899c2",
   "./js/sites/dredge.js": "./js/sites/dredge.js?v=be20f3a1",
@@ -107,7 +115,7 @@
   "./js/story/index.js": "./js/story/index.js?v=16faaa98",
   "./js/story/lake.js": "./js/story/lake.js?v=7dee8dde",
   "./js/story/lamp.js": "./js/story/lamp.js?v=2a48b60a",
-  "./js/story/moon.js": "./js/story/moon.js?v=a6f4c948",
+  "./js/story/moon.js": "./js/story/moon.js?v=718faedf",
   "./js/story/scrap.js": "./js/story/scrap.js?v=baeeda8a",
   "./js/story/words.js": "./js/story/words.js?v=2855079f"
 } }
@@ -115,12 +123,19 @@
 <link rel="modulepreload" href="js/main.js?v=fbb4b9fa">
 <link rel="modulepreload" href="js/core/util.js?v=81d3cd4b">
 <link rel="modulepreload" href="js/core/settings.js?v=d0d2f259">
-<link rel="modulepreload" href="js/core/fs.js?v=4ed3b0d7">
-<link rel="modulepreload" href="js/core/seed.js?v=1f683b4e">
+<link rel="modulepreload" href="js/core/fs.js?v=d8adf098">
+<link rel="modulepreload" href="js/core/seed.js?v=73c8ef49">
 <link rel="modulepreload" href="js/ditty/songs.js?v=3f115f27">
 <link rel="modulepreload" href="js/ditty/synth.js?v=aeefbc9e">
 <link rel="modulepreload" href="js/story/index.js?v=16faaa98">
 <link rel="modulepreload" href="js/story/words.js?v=2855079f">
+<link rel="modulepreload" href="js/seed/leaf.js?v=b18f1be2">
+<link rel="modulepreload" href="js/seed/home.js?v=7959f07d">
+<link rel="modulepreload" href="js/seed/cave.js?v=d9852433">
+<link rel="modulepreload" href="js/seed/pictures.js?v=388e7aaa">
+<link rel="modulepreload" href="js/seed/tunes.js?v=a62504c4">
+<link rel="modulepreload" href="js/seed/neighbours.js?v=a7ecd9bc">
+<link rel="modulepreload" href="js/seed/system.js?v=b7526217">
 <link rel="modulepreload" href="js/core/wallpaper.js?v=16d0967b">
 <link rel="modulepreload" href="js/casino/bank.js?v=651d0fd2">
 <link rel="modulepreload" href="js/core/desktop.js?v=bc928c0f">
@@ -129,8 +144,9 @@
 <link rel="modulepreload" href="js/core/wm.js?v=dde91627">
 <link rel="modulepreload" href="js/core/sound.js?v=395116f1">
 <link rel="modulepreload" href="js/core/ui.js?v=d0e77e86">
-<link rel="modulepreload" href="js/core/dock.js?v=7df01cd2">
-<link rel="modulepreload" href="js/core/lens.js?v=29c8d19c">
+<link rel="modulepreload" href="js/core/dock.js?v=73153425">
+<link rel="modulepreload" href="js/core/lens.js?v=bffefb47">
+<link rel="modulepreload" href="js/core/swell.js?v=ae3934dd">
 <link rel="modulepreload" href="js/core/duck.js?v=f16336bc">
 <link rel="modulepreload" href="js/core/things.js?v=7feb0092">
 <link rel="modulepreload" href="js/story/lake.js?v=7dee8dde">
@@ -160,9 +176,9 @@
 <link rel="modulepreload" href="js/apps/ditty.js?v=c4def9b5">
 <link rel="modulepreload" href="js/apps/scribble.js?v=a6337fe2">
 <link rel="modulepreload" href="js/apps/terminal.js?v=dfd887a2">
-<link rel="modulepreload" href="js/core/shell.js?v=36c565f9">
+<link rel="modulepreload" href="js/core/shell.js?v=c4f17a50">
 <link rel="modulepreload" href="js/sites/text.js?v=65c6ce39">
-<link rel="modulepreload" href="js/core/chatter.js?v=dc722c37">
+<link rel="modulepreload" href="js/core/chatter.js?v=dec2d6ac">
 <link rel="modulepreload" href="js/apps/settings.js?v=55b49410">
 <link rel="modulepreload" href="js/apps/about.js?v=1855b7f0">
 <!-- /stamp -->

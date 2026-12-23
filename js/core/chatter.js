@@ -4,7 +4,7 @@ import { siteAt } from '../sites/index.js';
 import { apps } from './wm.js';
 
 // People arrive with habits from other computers.
-const ALIAS = { dir: 'ls', ll: 'ls -l', la: 'ls -a', cls: 'clear', del: 'rm', erase: 'rm', copy: 'cp', move: 'mv', rename: 'mv', type: 'cat', more: 'cat', less: 'cat', md: 'mkdir', curl: 'fetch', wget: 'fetch', lynx: 'fetch', firefox: 'browse', chrome: 'browse', safari: 'browse', explorer: 'open .', finder: 'open .', vi: 'edit', vim: 'edit', nano: 'edit', emacs: 'edit', notepad: 'edit', bc: 'calc', quit: 'exit', logout: 'exit', bye: 'exit', neofetch: 'sysinfo', about: 'sysinfo', time: 'date', bash: 'sh', cowsay: 'duck', dice: 'roll', google: 'dredge', search: 'dredge', '?': 'help', commands: 'help' };
+const ALIAS = { bash: 'run', source: 'run', dir: 'ls', ll: 'ls -l', la: 'ls -a', cls: 'clear', del: 'rm', erase: 'rm', copy: 'cp', move: 'mv', rename: 'mv', type: 'cat', more: 'cat', less: 'cat', md: 'mkdir', curl: 'fetch', wget: 'fetch', lynx: 'fetch', firefox: 'browse', chrome: 'browse', safari: 'browse', explorer: 'open .', finder: 'open .', vi: 'edit', vim: 'edit', nano: 'edit', emacs: 'edit', notepad: 'edit', bc: 'calc', quit: 'exit', logout: 'exit', bye: 'exit', neofetch: 'sysinfo', about: 'sysinfo', time: 'date', bash: 'sh', cowsay: 'duck', dice: 'roll', google: 'dredge', search: 'dredge', '?': 'help', commands: 'help' };
 const SAID = {
   vim: 'You would never have got out of it. Try “edit” instead.', emacs: 'There is no room, I have only 8 GB. Try “edit” instead.',
   git: 'rderg keeps old copies in a folder called “old”, and in another called “old 2”.', npm: 'It is still installing from last time.', python: 'No snakes. It is in the lease.', node: 'I have several. They are all me.', java: 'Do you mean coffee? There is no coffee. There was coffee.',
@@ -29,6 +29,7 @@ export function unknown(name, args, sh, commands) {
   if (/^cd(\.\.|\/|~)/.test(n)) return `You need a gap: “cd ${name.slice(2)}”.`;
   if (Object.hasOwn(commands, n)) return `No need to shout. It’s “${n}”.`;
   const file = sh.path(name);
+  if (/\.sh$/.test(file) && fs.kind(file) === 'text') return `That’s a list of commands. Try “run ${name}”.`;
   if (fs.exists(file)) return fs.isDir(file) ? `That’s a folder. Try “cd ${name}”.` : `That’s a file. Try “open ${name}” or “cat ${name}”.`;
   if (siteAt(n) || siteAt(n + '.pond')) return `That’s a website. Try “browse ${n}”.`;
   if (Object.values(apps).some(a => a.name.toLowerCase() === n)) return `That’s an app. Try “open ${n}”.`;

@@ -50,10 +50,11 @@ export function lens(el, { strength = 46, depth = 20, blur = 5 } = {}) {
     if (!w || !h) return;
     if (r !== radius) { radius = r; build(); }
     const at = { tl: [0, 0, r, r], tr: [w - r, 0, r, r], bl: [0, h - r, r, r], br: [w - r, h - r, r, r], t: [r, 0, w - 2 * r, r], b: [r, h - r, w - 2 * r, r], l: [0, r, r, h - 2 * r], r: [w - r, r, r, h - 2 * r] };
-    for (const [k, node] of parts) ['x', 'y', 'width', 'height'].forEach((name, i) => node.setAttribute(name, Math.max(0, at[k][i])));
-    filter.setAttribute('width', w);
-    filter.setAttribute('height', h);
-    el.style.setProperty('--lens', `blur(${blur}px) url(#${id}) saturate(1.25)`);
+    const put = (node, name, v) => { v = String(Math.max(0, v)); if (node.getAttribute(name) !== v) node.setAttribute(name, v); };
+    for (const [k, node] of parts) ['x', 'y', 'width', 'height'].forEach((name, i) => put(node, name, at[k][i]));
+    put(filter, 'width', w);
+    put(filter, 'height', h);
+    if (!el.style.getPropertyValue('--lens')) el.style.setProperty('--lens', `blur(${blur}px) url(#${id}) saturate(1.25)`);
   }
   new ResizeObserver(fit).observe(el);
 }

@@ -1,6 +1,14 @@
-// What is on the disk the first time the machine starts.
+// What is on the disk the first time the machine starts. Most of it is written in ../seed/.
 import { SONGS } from '../ditty/songs.js';
 import { systemFiles } from '../story/index.js';
+import { Leaf, folder, merge } from '../seed/leaf.js';
+import { documents, desktop, trash, dotfiles, scripts } from '../seed/home.js';
+import { cave, withPebble } from '../seed/cave.js';
+import { pictures, pebble } from '../seed/pictures.js';
+import { music } from '../seed/tunes.js';
+import { others } from '../seed/neighbours.js';
+import { system, applications, tmp } from '../seed/system.js';
+export { Leaf, folder };
 
 const README = `Hello, and welcome to rdergOS.
 
@@ -17,6 +25,7 @@ A few places to start:
   - Paint something in Dabble and make it your wallpaper, or write a tune in Ditty. Both save into your files.
   - The Deep End is a casino. It only takes pebbles, and the pebbles are free.
   - Files you make in Scribble show up in Terminal, and the other way round.
+  - There's a cave in Documents. It's a game made of folders. Everybody else's folders are on rderg HD, under Users, and they don't mind.
   - Threw the wrong thing away? Open the Trash and put it back.
 
 If you get stuck in Terminal, type "help". If you'd rather talk to somebody, type "rdrg". It isn't clever, but it's very well prepared.
@@ -41,7 +50,7 @@ Eleven people use it. I know that because I set it up for all of them, and they 
 The glass was supposed to be one evening's work. It took all of October.
 `;
 
-export const homeSeed = () => ({
+const first = () => ({
   Desktop: { 'Read me first.txt': README },
   Documents: {
     'A short history.txt': HISTORY,
@@ -83,8 +92,15 @@ rderg
 `,
 });
 
+// Files that came later. People who already have a disk are given these as well.
+withPebble(pebble);
+export const moreHome = () => ({ Desktop: desktop, Documents: { ...documents, 'The cave': cave }, Pictures: pictures, Music: music, Programs: scripts, '.Trash': trash, ...dotfiles });
+export const homeSeed = () => merge(first(), moreHome());
+export const neighbours = () => others;
+export const tmpSeed = () => tmp;
+
 const app = id => ({ app: id });
-export const systemSeed = () => ({
+export const systemSeed = () => merge({
   Applications: {
     'Files.app': app('files'), 'Paddle.app': app('paddle'), 'Arcade.app': app('arcade'), 'The Deep End.app': app('deepend'),
     'Dabble.app': app('dabble'), 'Ditty.app': app('ditty'), 'Scribble.app': app('scribble'),
@@ -96,4 +112,4 @@ export const systemSeed = () => ({
     'Please do not touch.txt': 'This folder keeps the machine running. It is read-only because I know what people are like.\n',
     ...systemFiles(),
   },
-});
+}, { System: system, Applications: applications });
